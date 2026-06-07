@@ -141,6 +141,39 @@ textarea{resize:vertical;line-height:1.7;font-family:'Courier New',monospace;fon
 .ref-table td{padding:5px 8px;border-bottom:1px solid var(--bd2);color:#b0a898;vertical-align:top}
 .ref-table tr:hover td{background:rgba(255,255,255,.015)}
 .tips-source{font-size:10px;color:var(--muted);margin-top:12px;padding-top:8px;border-top:1px solid var(--bd);font-style:italic}
+
+#left-panel{transition:width .25s ease,min-width .25s ease,transform .25s ease;min-width:0;position:relative}
+#left-panel.collapsed{width:0!important;overflow:hidden;border:none}
+#collapse-btn{position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:28px;height:28px;background:var(--bg2);border:1px solid var(--bd);border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--gold);z-index:20;flex-shrink:0;transition:all .2s;font-family:inherit;font-weight:700}
+#collapse-btn:hover{border-color:var(--gold-bd);background:var(--gold-bg)}
+#cards-layout{position:relative}
+@media(max-width:699px){
+  #left-panel{position:absolute;top:0;left:0;bottom:0;z-index:30;width:290px!important;box-shadow:4px 0 20px rgba(0,0,0,.5)}
+  #left-panel.collapsed{transform:translateX(-300px);width:290px!important;box-shadow:none}
+  #collapse-btn{right:-38px;width:32px;height:32px;border-radius:0 8px 8px 0;top:16px;transform:none;font-size:14px}
+  #right-panel{width:100%}
+}
+.analyze-all-btn{display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;background:rgba(201,169,110,.06);border:1px solid rgba(201,169,110,.2);border-radius:var(--radius-sm);color:var(--gold);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s;margin-bottom:8px;justify-content:center}
+.analyze-all-btn:hover{background:rgba(201,169,110,.12);border-color:rgba(201,169,110,.35)}
+.analyze-all-btn:disabled{opacity:.4;cursor:not-allowed}
+.prog-bar-wrap{height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin:5px 0 0;overflow:hidden}
+.prog-bar{height:100%;background:var(--gold);border-radius:2px;transition:width .3s}
+#pm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px;backdrop-filter:blur(4px)}
+#pm-overlay.show{display:flex}
+#pm-modal{background:#17140f;border:1px solid rgba(201,169,110,.25);border-radius:14px;width:min(640px,100%);padding:24px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pm-proj-card{padding:13px 15px;background:rgba(255,255,255,.025);border:1px solid var(--bd);border-radius:var(--radius);margin-bottom:7px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
+.pm-proj-card:hover{background:rgba(201,169,110,.05);border-color:rgba(201,169,110,.25)}
+.pm-proj-icon{font-size:22px;flex-shrink:0}
+.pm-proj-meta{flex:1;min-width:0}
+.pm-proj-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-proj-sub{font-size:10px;color:var(--muted)}
+.pm-proj-actions{display:flex;gap:5px;flex-shrink:0}
+.pm-action-btn{background:rgba(255,255,255,.04);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);padding:3px 8px;cursor:pointer;font-size:10px;font-family:inherit;white-space:nowrap;transition:all .15s}
+.pm-action-btn:hover{border-color:var(--gold-bd);color:var(--gold)}
+.pm-action-btn.danger:hover{border-color:rgba(239,68,68,.3);color:var(--red)}
+.pm-empty{text-align:center;padding:32px;color:var(--muted);font-size:12px}
+.pm-section-title{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin:16px 0 8px}
+
 </style>
 
   <!-- PWA -->
@@ -157,8 +190,10 @@ textarea{resize:vertical;line-height:1.7;font-family:'Courier New',monospace;fon
 <body>
 <div id="app">
   <header id="topbar">
-    <div class="tb-logo">🎬</div>
+    <div class="tb-logo" onclick="goHome()" title="Home" style="cursor:pointer">🎬</div>
     <div><div class="tb-name">CINEMATOGRAPHER AI</div><div class="tb-sub">Shot Planning · Gemini</div></div>
+    <button onclick="openPM()" style="background:var(--bd2);border:1px solid var(--bd);color:var(--dim);border-radius:var(--radius-sm);padding:4px 10px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .2s;margin-left:6px;white-space:nowrap" onmouseover="this.style.borderColor='rgba(201,169,110,.35)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--dim)'">📁 Projects</button>
+  <button id="tb-save-btn" onclick="tbSave()" title="Save project now" style="background:var(--bd2);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);padding:4px 9px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .2s;white-space:nowrap;display:none">💾</button>
     <div id="tb-tags"></div>
     <button id="export-btn" onclick="openExport()" style="background:var(--bd2);border:1px solid var(--bd);color:var(--dim);border-radius:var(--radius-sm);padding:4px 10px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .2s;margin-right:4px" onmouseover="this.style.borderColor='rgba(201,169,110,.35)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--dim)'">↓ Export</button>
   <button id="settings-btn" onclick="openSettings()">⚙ API Keys</button>
@@ -169,6 +204,8 @@ textarea{resize:vertical;line-height:1.7;font-family:'Courier New',monospace;fon
     <div id="tips-page"><div class="tips-layout"><div class="tips-sidebar" id="tips-sidebar"></div><div class="tips-content" id="tips-content"></div></div></div>
   </main>
 </div>
+<!-- File inputs for import — must be direct body children for mobile compatibility -->
+<input type="file" id="import-file-input" accept=".json" style="display:none" onchange="handleImportChange(this)">
 <div id="s-overlay"><div id="s-modal">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
     <div><div class="eyebrow" style="text-align:left;margin-bottom:3px">Configuration</div><h2 style="font-size:18px;font-weight:300;color:var(--text);margin:0">API Keys &amp; Model</h2></div>
@@ -792,7 +829,9 @@ const GEMINI_MODELS=[
   {id:"gemini-1.5-pro",label:"1.5 Pro",isNew:false},
   {id:"gemini-1.5-flash",label:"1.5 Flash",isNew:false},
   {id:"gemini-3.5-flash",label:"3.5 Flash",isNew:true},
-  {id:"gemini-3.5-flash-lite",label:"3.5 Flash Lite",isNew:true}
+  {id:"gemini-3.5-flash-lite",label:"3.5 Flash Lite",isNew:true},
+  {id:"gemini-3.1-pro",label:"3.1 Pro",isNew:true},
+  {id:"gemini-3.5-pro",label:"3.5 Pro",isNew:true}
 ];
 const SIZE_COLORS={EWS:"#4a9eff",WS:"#6eb4ff",MLS:"#9ecfff",MS:"#a89070",MCU:"#c9a96e",CU:"#e8936e",ECU:"#e86e6e",OTS:"#9e7eff",INSERT:"#6effe8",POV:"#ffe86e","TWO-SHOT":"#9effa0",ESTABLISHING:"#4a9eff"};
 const DEFAULT_GEAR={
@@ -805,7 +844,7 @@ const DEFAULT_GEAR={
 
 // ═══ STATE ═══
 
-const S={page:'project',project:null,gear:JSON.parse(JSON.stringify(DEFAULT_GEAR)),shots:[],analysis:{},activeShot:null,filterScene:'all',model:localStorage.getItem('cin_model')||'gemini-2.5-flash',keys:loadKeys(),tipsOpen:false,tipsCat:'shot_sizes'};
+const S={page:'project',project:null,gear:JSON.parse(JSON.stringify(DEFAULT_GEAR)),shots:[],analysis:{},activeShot:null,filterScene:'all',model:localStorage.getItem('cin_model')||'gemini-2.5-flash',keys:loadKeys(),tipsOpen:false,tipsCat:'shot_sizes',shotListText:''};
 
 function loadKeys(){try{const d=localStorage.getItem('cin_keys');if(d)return JSON.parse(d);}catch{}return Array.from({length:5},(_,i)=>({id:i+1,name:i===0?'Primary Key':`Key ${i+1}`,key:'',active:i===0}));}
 function saveKeys(){localStorage.setItem('cin_keys',JSON.stringify(S.keys));}
@@ -1139,11 +1178,19 @@ function renderTopBar(){
   if(S.project){
     tags.appendChild(mk('span',{cls:'tag',txt:S.project.name}));
     tags.appendChild(mk('span',{cls:'tag',txt:S.project.genre}));
+    const saved=listSavedProjects().find(p=>p.id===S.project._id);
+    if(saved){
+      const analyzed=Object.keys(S.analysis).length;
+      tags.appendChild(mk('span',{cls:'tag',style:'color:var(--green);border-color:rgba(74,222,128,.2)',txt:'✓ '+analyzed+' analyzed'}));
+    }
   }
   const k=getActiveKey();
   if(k)tags.appendChild(mk('span',{cls:'tag active-key',txt:'🔑 '+k.name,title:'Model: '+S.model}));
   const tBtn=mk('button',{cls:'tag-btn'+(S.tipsOpen?' on':''),txt:'📚 Tips'});
   tBtn.onclick=toggleTips;tags.appendChild(tBtn);
+  // Show/hide the topbar save button
+  const tbSaveBtn=document.getElementById('tb-save-btn');
+  if(tbSaveBtn)tbSaveBtn.style.display=S.project?'':'none';
 }
 
 function toggleTips(){
@@ -1271,6 +1318,144 @@ function showCards(){$('#tips-page').classList.remove('show');S.tipsOpen=false;$
 const TYPE_HINTS={"Feature Film":"Full visual philosophy — depth, coverage hierarchy, complete lighting blueprints.","Short Film":"Economy-focused coverage with maximum visual impact per setup.","Documentary":"Observational realism — available light priority, naturalistic lens grammar.","Commercial / Advertisement":"High-key polish, product-safe color, timed shot durations.","Music Video":"Visual rhythm, stylized movement, genre-bending aesthetics.","Corporate / Brand Film":"Clean, trust-building lighting, brand-safe color system.","Web Series / Content":"Efficient setups, consistent look across episodes.","Student Film":"Principle-first explanations, budget alternatives throughout."};
 const GENRE_HINTS={"Psychological Thriller":"Teal shadows, amber highlights, hard cross-lighting, 1:8+ ratio. The camera surveils.","Neo-Noir":"Systemic fatalism — hard cross-lighting, motivated sources, split temps. Static.","Epic Drama":"Earned grandeur — wide lens philosophy, golden hour essential, anamorphic preferred.","Contemporary Romance":"Luminous softness — golden naturalism, shallow depth, warm window light.","Horror":"Minimum necessary light, practicals only, the shadow IS the monster.","Action":"24-35mm immersion, teal-orange split, hard light, kinetic movement.","Science Fiction":"Practical sources as world-building — technology of illumination reveals the society.","Crime Drama":"Urban fatalism — hard motivated sources, low key, sodium vapor simulation.","Documentary Realism":"Available light absolute. Reactive frame. Zoom lens. The camera does not intervene."};
 
+
+// ═══ HOME SCREEN ═══
+
+function goHome(){
+  // Save whatever is open, then show home
+  if(S.project) autoSave();
+  showPage();
+  renderHomeScreen();
+}
+
+function renderHomeScreen(){
+  const page=$('#page');
+  page.innerHTML='';
+  const wrap=mk('div',{cls:'fpage'});
+
+  // Logo + title
+  const hero=mk('div',{style:'text-align:center;margin-bottom:32px;padding-top:16px'});
+  hero.appendChild(mk('div',{style:'font-size:48px;margin-bottom:10px',txt:'🎬'}));
+  hero.appendChild(mk('h1',{style:'font-size:22px;font-weight:300;color:var(--text);letter-spacing:.05em;margin-bottom:4px',txt:'CINEMATOGRAPHER AI'}));
+  hero.appendChild(mk('p',{style:'font-size:11px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase',txt:'Shot Planning · Gemini'}));
+  wrap.appendChild(hero);
+
+  const saved=listSavedProjects();
+
+  // ── Current project (if one is open) ──
+  if(S.project){
+    const cur=mk('div',{style:'margin-bottom:20px;padding:14px 16px;background:rgba(201,169,110,.06);border:1px solid rgba(201,169,110,.22);border-radius:var(--radius)'});
+    cur.appendChild(mk('div',{style:'font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.18em;margin-bottom:6px',txt:'Currently Open'}));
+    cur.appendChild(mk('div',{style:'font-size:16px;font-weight:600;color:var(--text);margin-bottom:3px',txt:S.project.name}));
+    cur.appendChild(mk('div',{style:'font-size:11px;color:var(--muted);margin-bottom:12px',txt:S.project.type+' · '+S.project.genre+' · '+S.shots.length+' shots · '+Object.keys(S.analysis).length+' analyzed'}));
+    const resumeBtn=mk('button',{cls:'btn-prim',txt:'▶ Resume This Project',style:'margin-bottom:0'});
+    resumeBtn.onclick=()=>{
+      if(S.shots.length>0) renderShotCardsPage();
+      else renderShotListPage();
+    };
+    cur.appendChild(resumeBtn);
+    wrap.appendChild(cur);
+  }
+
+  // ── Action cards ──
+  const grid=mk('div',{style:'display:flex;flex-direction:column;gap:9px;margin-bottom:20px'});
+
+  const newBtn=mk('button',{cls:'btn-card'});
+  newBtn.innerHTML='<div class="bc-title">✦ New Project</div><div class="bc-desc">Set up a new film, short, or commercial from scratch</div>';
+  newBtn.onclick=()=>{ if(S.project){autoSave();}; startNewProject(); };
+  grid.appendChild(newBtn);
+
+  const importBtn=mk('button',{cls:'btn-card'});
+  importBtn.innerHTML='<div class="bc-title">↑ Import Project File</div><div class="bc-desc">Load a .json project file shared by a collaborator or exported from another device</div>';
+  importBtn.onclick=triggerImport;
+  grid.appendChild(importBtn);
+  wrap.appendChild(grid);
+
+  // ── Saved projects ──
+  if(saved.length){
+    wrap.appendChild(mk('div',{style:'font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;display:flex;align-items:center;gap:8px',
+      html:'Saved Projects <span style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none;font-size:10px">('+saved.length+')</span>'}));
+    saved.forEach(meta=>{
+      const isCurrent=S.project&&S.project._id===meta.id;
+      const card=mk('div',{style:`display:flex;align-items:center;gap:12px;padding:12px 14px;background:${isCurrent?'rgba(201,169,110,.05)':'rgba(255,255,255,.025)'};border:1px solid ${isCurrent?'rgba(201,169,110,.3)':'rgba(255,255,255,.07)'};border-radius:var(--radius);margin-bottom:7px;cursor:${isCurrent?'default':'pointer'};transition:all .15s`});
+
+      const info=mk('div',{style:'flex:1;min-width:0'});
+      info.appendChild(mk('div',{style:'font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',
+        html:meta.name+(isCurrent?' <span style="font-size:9px;color:var(--gold);margin-left:5px;font-weight:700">● OPEN</span>':'')}));
+      info.appendChild(mk('div',{style:'font-size:10px;color:var(--muted);margin-top:2px',txt:meta.type+' · '+meta.genre}));
+      const d=new Date(meta.savedAt);
+      info.appendChild(mk('div',{style:'font-size:10px;color:var(--muted)',txt:meta.shotCount+' shots · '+meta.analyzedCount+' analyzed · '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}));
+      card.appendChild(info);
+
+      const cardBtns=mk('div',{style:'display:flex;gap:5px;flex-shrink:0'});
+
+      if(!isCurrent){
+        const loadBtn=mk('button',{style:'padding:5px 10px;background:var(--gold-bg);border:1px solid var(--gold-bd);color:var(--gold);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-family:inherit;font-weight:600;white-space:nowrap'});
+        loadBtn.textContent='▶ Load';
+        loadBtn.onclick=e=>{
+          e.stopPropagation();
+          if(S.project) autoSave();
+          try{
+            applyLoadedProject(loadSavedProject(meta.id));
+            showToast('Loaded: '+meta.name);
+          }catch(err){showToast(err.message,true);}
+        };
+        cardBtns.appendChild(loadBtn);
+      }
+
+      const expBtn=mk('button',{style:'padding:5px 9px;background:var(--bd2);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-family:inherit;transition:all .15s'});
+      expBtn.textContent='↓';
+      expBtn.title='Export project as JSON';
+      expBtn.onmouseover=()=>{expBtn.style.borderColor='rgba(201,169,110,.3)';expBtn.style.color='var(--gold)';};
+      expBtn.onmouseout=()=>{expBtn.style.borderColor='var(--bd)';expBtn.style.color='var(--muted)';};
+      expBtn.onclick=e=>{
+        e.stopPropagation();
+        try{
+          const data=loadSavedProject(meta.id);
+          const fname=meta.name.replace(/[^a-z0-9]/gi,'-').toLowerCase()+'-cinematographer.json';
+          const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+          const url=URL.createObjectURL(blob);
+          const a=document.createElement('a');a.href=url;a.download=fname;a.click();URL.revokeObjectURL(url);
+          showToast('Exported: '+meta.name);
+        }catch(err){showToast(err.message,true);}
+      };
+      cardBtns.appendChild(expBtn);
+
+      const delBtn=mk('button',{style:'padding:5px 9px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);color:var(--red);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-family:inherit'});
+      delBtn.textContent='✕';
+      delBtn.title='Delete';
+      delBtn.onclick=e=>{
+        e.stopPropagation();
+        if(isCurrent){showToast('Cannot delete the currently open project',true);return;}
+        if(confirm('Delete "'+meta.name+'"? This cannot be undone.')){
+          deleteSavedProject(meta.id);
+          renderHomeScreen();
+        }
+      };
+      cardBtns.appendChild(delBtn);
+      card.appendChild(cardBtns);
+
+      if(!isCurrent) card.onmouseenter=()=>{card.style.background='rgba(201,169,110,.04)';card.style.borderColor='rgba(201,169,110,.2)';};
+      if(!isCurrent) card.onmouseleave=()=>{card.style.background='rgba(255,255,255,.025)';card.style.borderColor='rgba(255,255,255,.07)';};
+      if(!isCurrent) card.onclick=()=>{
+        if(S.project) autoSave();
+        try{applyLoadedProject(loadSavedProject(meta.id));showToast('Loaded: '+meta.name);}
+        catch(err){showToast(err.message,true);}
+      };
+      wrap.appendChild(card);
+    });
+  }
+
+  // ── No API key warning ──
+  if(!getActiveKey()){
+    const keyBox=mk('div',{cls:'info-box',style:'margin-top:16px'});
+    keyBox.innerHTML='⚠️ No API key yet. <button onclick="openSettings()" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:inherit;font-size:12px;text-decoration:underline">Add one in ⚙ API Keys →</button>';
+    wrap.appendChild(keyBox);
+  }
+
+  page.appendChild(wrap);
+}
+
 function renderProjectPage(){
   showPage();S.page='project';const page=$('#page');page.innerHTML='';
   let pName=S.project?.name||'',pType=S.project?.type||'',pGenre=S.project?.genre||'';
@@ -1296,7 +1481,7 @@ function renderProjectPage(){
   wrap.appendChild(fields);
   const btn=mk('button',{cls:'btn-prim',txt:'Continue to Gear Setup →',style:'margin-top:24px'});
   btn.disabled=true;
-  btn.onclick=()=>{if(!pName.trim()||!pType||!pGenre)return;S.project={name:pName.trim(),type:pType,genre:pGenre};renderTopBar();renderGearPage();};
+  btn.onclick=()=>{if(!pName.trim()||!pType||!pGenre)return;S.project={name:pName.trim(),type:pType,genre:pGenre,_id:'proj_'+Date.now()};renderTopBar();autoSave();renderGearPage();};
   wrap.appendChild(btn);page.appendChild(wrap);
   function checkBtn(){btn.disabled=!(pName.trim()&&pType&&pGenre);}
 }
@@ -1309,7 +1494,7 @@ function renderGearPage(){
   backBtn.onclick=renderProjectPage;wrap.appendChild(backBtn);
   wrap.appendChild(mk('div',{cls:'pg-hdr',html:'<div class="eyebrow">Step 2 of 3</div><h1 class="pg-title">Your Gear Kit</h1><p class="pg-sub">Recommendations are built around what you actually own.</p>'}));
   const cards=mk('div',{cls:'stacked'});
-  const c1=mk('button',{cls:'btn-card hi'});c1.innerHTML='<div class="bc-title">⚡ Use Default Gear</div><div class="bc-desc">Sony FX30 · DJI Pocket 3 · Sigma 16/30/56mm f/1.4 · Tamron 17-70mm f/2.8 · Amaran 300C×2 + 200X · DJI RS4</div>';c1.onclick=()=>{S.gear=JSON.parse(JSON.stringify(DEFAULT_GEAR));renderShotListPage();};
+  const c1=mk('button',{cls:'btn-card hi'});c1.innerHTML='<div class="bc-title">⚡ Use Default Gear</div><div class="bc-desc">Sony FX30 · DJI Pocket 3 · Sigma 16/30/56mm f/1.4 · Tamron 17-70mm f/2.8 · Amaran 300C×2 + 200X · DJI RS4</div>';c1.onclick=()=>{S.gear=JSON.parse(JSON.stringify(DEFAULT_GEAR));autoSave();renderShotListPage();};
   const c2=mk('button',{cls:'btn-card'});c2.innerHTML='<div class="bc-title">✏️ Edit Default Gear</div><div class="bc-desc">Start from the default kit and customise it.</div>';c2.onclick=()=>{S.gear=JSON.parse(JSON.stringify(DEFAULT_GEAR));renderGearEditor();};
   const c3=mk('button',{cls:'btn-card'});c3.innerHTML='<div class="bc-title">🔧 Enter Custom Gear</div><div class="bc-desc">Blank slate — specify your exact equipment.</div>';c3.onclick=()=>{S.gear={cameras:[],lenses:[],lights:[],modifiers:[],support:[]};renderGearEditor();};
   cards.appendChild(c1);cards.appendChild(c2);cards.appendChild(c3);wrap.appendChild(cards);page.appendChild(wrap);
@@ -1348,31 +1533,97 @@ function renderGearEditor(){
   gearSec('🔲','Modifiers','modifiers',[{t:'sel',k:'type',opts:MODIFIER_TYPES,ph:'Type',st:'flex:1'},{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 75px'},{t:'inp',k:'size',ph:'Size',st:'flex:0 0 65px'},{t:'inp',k:'qty',ph:'Qty',st:'flex:0 0 44px'}],{type:'',brand:'',size:'',qty:1});
   gearSec('🎥','Support','support',[{t:'sel',k:'type',opts:SUPPORT_TYPES,ph:'Type',st:'flex:1'},{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 75px'},{t:'inp',k:'model',ph:'Model',st:'flex:0 0 90px'},{t:'inp',k:'qty',ph:'Qty',st:'flex:0 0 44px'}],{type:'',brand:'',model:'',qty:1});
 
-  const saveBtn=mk('button',{cls:'btn-prim',txt:'Save Gear & Continue →',style:'margin-top:24px'});saveBtn.onclick=renderShotListPage;wrap.appendChild(saveBtn);page.appendChild(wrap);
+  const saveBtn=mk('button',{cls:'btn-prim',txt:'Save Gear & Continue →',style:'margin-top:24px'});saveBtn.onclick=()=>{autoSave();renderShotListPage()};wrap.appendChild(saveBtn);page.appendChild(wrap);
 }
 
 // ═══ SHOT LIST PAGE ═══
 
-function renderShotListPage(){
+
+// ═══ SHOT FINGERPRINTING (smart re-parse) ═══
+
+function shotFingerprint(shot){
+  // Stable hash of all the fields that would affect analysis
+  return [shot.scene,shot.shotNum,shot.size,shot.description,
+          shot.lens,shot.angle,shot.movement,shot.camera,shot.notes
+         ].join('|').trim().toLowerCase();
+}
+
+function mergeReparseShots(newShots, oldShots, oldAnalysis){
+  // Returns {shots, analysis, changed:[], preserved:[], added:[]}
+  const oldById = {};
+  const oldByFp = {};
+  oldShots.forEach(s=>{
+    oldById[s.id]=s;
+    oldByFp[shotFingerprint(s)]=s;
+  });
+
+  const newAnalysis = {};
+  const changed = [];
+  const preserved = [];
+  const added = [];
+
+  newShots.forEach(s=>{
+    const fp = shotFingerprint(s);
+    const sameId = oldById[s.id];
+    const sameFp = oldByFp[fp];
+
+    if(sameId && shotFingerprint(sameId)===fp){
+      // Exact same shot — keep analysis
+      if(oldAnalysis[s.id]){
+        newAnalysis[s.id]=oldAnalysis[s.id];
+        preserved.push(s.id);
+      }
+    } else if(sameFp && oldAnalysis[sameFp.id]){
+      // Same content, different ID (renumbered) — keep analysis under new id
+      newAnalysis[s.id]=oldAnalysis[sameFp.id];
+      preserved.push(s.id);
+    } else if(sameId){
+      // Same ID, different content — needs reanalysis
+      changed.push(s.id);
+    } else {
+      // Brand new shot
+      added.push(s.id);
+    }
+  });
+
+  return {shots:newShots, analysis:newAnalysis, changed, preserved, added};
+}
+
+function renderShotListPage(fromCards){
   showPage();S.page='shotlist';const page=$('#page');page.innerHTML='';const wrap=mk('div',{cls:'fpage'});
-  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back',style:'display:block;margin-bottom:14px'});backBtn.onclick=renderGearPage;wrap.appendChild(backBtn);
-  wrap.appendChild(mk('div',{cls:'eyebrow',txt:'Step 3 of 3'}));
-  wrap.appendChild(mk('h1',{cls:'pg-title',txt:'Paste Your Shot List'}));
+  
+  // Nav row: back to gear OR back to shot cards (if we came from there)
+  const navRow=mk('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:16px'});
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Gear'});
+  backBtn.onclick=renderGearPage;
+  navRow.appendChild(backBtn);
+  if(S.shots.length>0){
+    const toCardsBtn=mk('button',{cls:'btn-ghost',txt:'→ Shot Cards',style:'margin-left:auto'});
+    toCardsBtn.onclick=()=>{S.page='cards';renderShotCardsPage();};
+    navRow.appendChild(toCardsBtn);
+  }
+  wrap.appendChild(navRow);
+
+  wrap.appendChild(mk('div',{cls:'eyebrow',txt:S.shots.length>0?'Edit Shot List':'Step 3 of 3'}));
+  wrap.appendChild(mk('h1',{cls:'pg-title',txt:'Shot List Script'}));
   wrap.appendChild(mk('p',{cls:'pg-sub',style:'margin-bottom:14px',html:`<strong style="color:#a89070">${S.project.name}</strong> · ${S.project.type} · ${S.project.genre}`}));
 
-  wrap.appendChild(mk('div',{cls:'info-box',html:`<strong style="color:var(--gold)">📋 Supported formats:</strong><br><br>
+  if(S.shots.length===0){
+    wrap.appendChild(mk('div',{cls:'info-box',html:`<strong style="color:var(--gold)">📋 Supported formats:</strong><br><br>
 <strong style="color:var(--text)">Format A — Structured (recommended):</strong><br>
 <code style="font-size:10px;display:block;margin:3px 0;padding:4px 7px;background:rgba(0,0,0,.3);border-radius:3px">Scene 1, Shot 1<br>Location: INT. OFFICE - NIGHT, Framing: MCU, Angle: Eye Level, Lens: Sigma 30mm, Camera: FX30<br>Sarah stares at the email. Her hand trembles.</code><br>
 <strong style="color:var(--text)">Format B — Classic:</strong><br>
 <code style="font-size:10px;display:block;margin:3px 0;padding:4px 7px;background:rgba(0,0,0,.3);border-radius:3px">SCENE 1 — INT. OFFICE - NIGHT<br>Shot 1 — MCU — Sarah stares at the email, hand trembling.</code><br>
-<strong style="color:var(--text)">Freeform:</strong> Any format — AI parses it automatically (requires API key)`}));
+<strong style="color:var(--text)">Freeform:</strong> Any format — AI parses it automatically`}));
+  } else {
+    wrap.appendChild(mk('div',{cls:'info-box',html:'<strong style="color:var(--gold)">✏️ Smart re-parse:</strong> unchanged shots keep their analysis. Only modified or new shots will need re-analysis.'}));
+  }
 
-  const ta=mk('textarea',{rows:'13',placeholder:`Scene 1, Shot 1\nLocation: INT. APARTMENT - NIGHT, Framing: WS, Angle: Static, Lens: Sigma 16mm f/1.4, Support: Fluid-head tripod, Camera: Sony FX30\nAleo sits alone at a glass desk. The city glitters behind him, indifferent.\n\nScene 1, Shot 2\nLocation: INT. APARTMENT - NIGHT, Framing: MCU, Angle: Eye Level, Lens: Sigma 30mm f/1.4, Camera: Sony FX30\nHe opens a laptop. The screen light cuts across his face.`});
+  const ta=mk('textarea',{rows:'15',placeholder:'Paste your shot list here…'});
+  ta.value=S.shotListText||'';
   wrap.appendChild(ta);
-
-  const counter=mk('div',{style:'font-size:10px;color:var(--muted);text-align:right;margin-top:4px;min-height:14px'});
-  wrap.appendChild(counter);
   ta.addEventListener('input',()=>{
+    S.shotListText=ta.value;
     const t=ta.value;
     const n1=(t.match(/Scene\s+\d+[,\s]+Shot\s+\d+/gi)||[]).length;
     const n2=(t.match(/^Shot\s+\d+/gim)||[]).length;
@@ -1380,20 +1631,47 @@ function renderShotListPage(){
     counter.textContent=n?`${n} shot${n!==1?'s':''} detected`:'';
   });
 
+  const counter=mk('div',{style:'font-size:10px;color:var(--muted);text-align:right;margin-top:4px;min-height:14px'});
+  // Init counter if text already there
+  if(ta.value){
+    const n1=(ta.value.match(/Scene\s+\d+[,\s]+Shot\s+\d+/gi)||[]).length;
+    const n2=(ta.value.match(/^Shot\s+\d+/gim)||[]).length;
+    const n=n1||n2;
+    if(n)counter.textContent=`${n} shot${n!==1?'s':''} detected`;
+  }
+  wrap.appendChild(counter);
+
   const errBox=mk('div',{cls:'err-box',style:'display:none'});wrap.appendChild(errBox);
-  const btn=mk('button',{cls:'btn-prim',txt:'Parse & Build Shot Cards →',style:'margin-top:12px'});
+  
+  const btnLabel=S.shots.length>0?'✏️ Smart Re-parse →':'Parse & Build Shot Cards →';
+  const btn=mk('button',{cls:'btn-prim',txt:btnLabel,style:'margin-top:12px'});
   btn.onclick=async()=>{
     const text=ta.value.trim();
     if(!text){errBox.textContent='⚠️ Please paste a shot list first.';errBox.style.display='block';return;}
+    S.shotListText=text;
     btn.disabled=true;btn.textContent='⏳ Parsing…';errBox.style.display='none';
     try{
-      const shots=await parseShotList(text);
-      if(!shots?.length)throw new Error("Couldn't extract shots. Check your format or try Format A.");
-      S.shots=shots;S.analysis={};S.activeShot=null;S.filterScene='all';S.page='cards';
+      const newShots=await parseShotList(text);
+      if(!newShots?.length)throw new Error("Couldn't extract shots. Check your format or try Format A.");
+      // Smart merge: preserve analyses for unchanged shots
+      if(S.shots.length>0){
+        const merged=mergeReparseShots(newShots,S.shots,S.analysis);
+        S.shots=merged.shots;
+        S.analysis=merged.analysis;
+        const summary=[];
+        if(merged.preserved.length)summary.push(merged.preserved.length+' unchanged (analysis kept)');
+        if(merged.changed.length)summary.push(merged.changed.length+' modified (will re-analyze)');
+        if(merged.added.length)summary.push(merged.added.length+' new');
+        if(summary.length)showToast(summary.join(' · '));
+      } else {
+        S.shots=newShots;S.analysis={};
+      }
+      S.activeShot=null;S.filterScene='all';S.page='cards';
+      autoSave();
       renderShotCardsPage();
     } catch(e){
       errBox.textContent='⚠️ '+e.message;errBox.style.display='block';
-      btn.disabled=false;btn.textContent='Parse & Build Shot Cards →';
+      btn.disabled=false;btn.textContent=btnLabel;
     }
   };
   wrap.appendChild(btn);page.appendChild(wrap);
@@ -1401,18 +1679,31 @@ function renderShotListPage(){
 
 // ═══ SHOT CARDS PAGE ═══
 
-function renderShotCardsPage(){showCards();renderLeftPanel();renderEmptyRight();}
+function renderShotCardsPage(){autoSave();showCards();renderLeftPanel();renderEmptyRight();setTimeout(()=>{initCollapseBtn();const c=localStorage.getItem('cin_sidebar_collapsed');if(c==='1'){const p=document.getElementById('left-panel');const b=document.getElementById('collapse-btn');if(p)p.classList.add('collapsed');if(b)b.textContent='›';}},0);}
 
 function renderLeftPanel(){
   const panel=$('#left-panel');panel.innerHTML='';
   const hdr=mk('div',{cls:'p-hdr'});
   const topRow=mk('div',{style:'display:flex;align-items:center;gap:8px;margin-bottom:8px'});
-  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back',style:'font-size:11px'});
-  backBtn.onclick=()=>{showPage();S.page='shotlist';renderShotListPage();};
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'✏️ Script',style:'font-size:11px'});
+  backBtn.onclick=()=>{renderShotListPage(true);};
   topRow.appendChild(backBtn);
-  topRow.appendChild(mk('div',{style:'flex:1',html:`<div style="font-size:12px;font-weight:600;color:var(--text)">${S.project.name}</div><div style="font-size:10px;color:var(--muted)">${S.project.type} · ${S.project.genre}</div>`}));
-  topRow.appendChild(mk('span',{cls:'tag',txt:S.shots.length+' shots'}));
+  topRow.appendChild(mk('div',{style:'flex:1;min-width:0',html:`<div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${S.project.name}</div><div style="font-size:10px;color:var(--muted)">${S.shots.length} shots · ${Object.keys(S.analysis).length} analyzed</div>`}));
   hdr.appendChild(topRow);
+
+  // Analyze all button
+  const pending=S.shots.filter(s=>!S.analysis[s.id]).length;
+  const aAllWrap=mk('div',{style:'padding:0 10px 6px'});
+  const aAllBtn=mk('button',{cls:'analyze-all-btn',id:'analyze-all-btn'});
+  const aAllLabel=mk('span',{id:'analyze-all-label',txt:pending===0?'✓ All Analyzed':'⚡ Analyze All Shots'});
+  aAllBtn.appendChild(aAllLabel);
+  if(pending===0)aAllBtn.disabled=true;
+  else aAllBtn.onclick=analyzeAllShots;
+  aAllWrap.appendChild(aAllBtn);
+  const progWrap=mk('div',{cls:'prog-bar-wrap'});
+  const progBar=mk('div',{cls:'prog-bar',id:'analyze-all-prog',style:'width:0%'});
+  progWrap.appendChild(progBar);aAllWrap.appendChild(progWrap);
+  panel.appendChild(hdr);panel.appendChild(aAllWrap);
   const scenes=[...new Set(S.shots.map(s=>s.scene))].sort((a,b)=>a-b);
   const tabs=mk('div',{cls:'f-tabs'});
   const allBtns=[];
@@ -1423,7 +1714,7 @@ function renderLeftPanel(){
   }
   tabs.appendChild(makeTab('All','all'));
   scenes.forEach(sc=>tabs.appendChild(makeTab('S'+sc,String(sc))));
-  hdr.appendChild(tabs);panel.appendChild(hdr);
+  hdr.appendChild(tabs);
   const cont=mk('div',{id:'shots-cont',style:'padding:10px'});panel.appendChild(cont);
   renderShots();
 }
@@ -1452,7 +1743,19 @@ function renderShots(){
       card.appendChild(mk('p',{cls:'s-desc',txt:shot.description}));
       if(shot.lens)card.appendChild(mk('div',{cls:'s-meta',txt:'🔭 '+shot.lens}));
       if(shot.angle)card.appendChild(mk('div',{cls:'s-meta',txt:'📐 '+shot.angle}));
-      card.onclick=()=>openShot(shot);
+      card.onclick=()=>{
+        openShot(shot);
+        // On mobile (narrow), auto-collapse sidebar so right panel is visible
+        if(window.innerWidth<700){
+          const p=document.getElementById('left-panel');
+          const b=document.getElementById('collapse-btn');
+          if(p&&!p.classList.contains('collapsed')){
+            p.classList.add('collapsed');
+            if(b)b.textContent='›';
+            localStorage.setItem('cin_sidebar_collapsed','1');
+          }
+        }
+      };
       grp.appendChild(card);
     });
     cont.appendChild(grp);
@@ -1501,6 +1804,7 @@ async function openShot(shot){
     const result=await analyzeShot(shot);
     S.analysis[shot.id]=result;aDiv.innerHTML='';
     formatAnalysis(result,aDiv);renderShots();
+    autoSave();
   } catch(e){
     aDiv.innerHTML=`<div class="err-box" style="margin:0">⚠️ ${e.message}<br><br><button onclick="openShot(window._retryShot)" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:inherit;font-size:12px">↩ Retry</button></div>`;
   }
@@ -1733,8 +2037,22 @@ function exportHTML(shots, filenameBase){
   ${shotSections}
 </div>
 
-</body>
-</html>`;
+
+<div id="pm-overlay">
+  <div id="pm-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div>
+        <div class="eyebrow" style="text-align:left;margin-bottom:3px">Projects</div>
+        <h2 style="font-size:18px;font-weight:300;color:var(--text);margin:0">Quick Access</h2>
+      </div>
+      <button onclick="closePM()" style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px;padding:4px;font-family:inherit">✕</button>
+    </div>
+    <div id="pm-content"></div>
+  </div>
+</div>
+
+<\/body>
+<\/html>`;
 
   // Download
   const fname=`${proj.name.replace(/[^a-z0-9]/gi,'-').toLowerCase()}-${filenameBase}.html`;
@@ -1788,14 +2106,391 @@ function convertAnalysisToHTML(text){
 }
 
 
+
+// ═══ PROJECT STORAGE ═══
+
+function listSavedProjects(){
+  try{
+    const idx=JSON.parse(localStorage.getItem('cin_proj_index')||'[]');
+    return idx;
+  }catch{return[];}
+}
+
+function saveCurrentProject(){
+  if(!S.project)return;
+  if(!S.project._id)S.project._id='proj_'+Date.now();
+  const proj={
+    id:S.project._id,
+    name:S.project.name,
+    type:S.project.type,
+    genre:S.project.genre,
+    savedAt:new Date().toISOString(),
+    shotCount:S.shots.length,
+    analyzedCount:Object.keys(S.analysis).length
+  };
+  const full={project:S.project,gear:S.gear,shots:S.shots,analysis:S.analysis,shotListText:S.shotListText};
+  try{
+    localStorage.setItem('cin_proj_'+proj.id,JSON.stringify(full));
+    const idx=listSavedProjects().filter(p=>p.id!==proj.id);
+    idx.unshift(proj);
+    localStorage.setItem('cin_proj_index',JSON.stringify(idx.slice(0,30)));
+    return proj;
+  }catch(e){
+    if(e.name==='QuotaExceededError')throw new Error('Storage full — export your project as JSON to free up space, then delete old saves.');
+    throw e;
+  }
+}
+
+// Silent auto-save after each analysis
+function autoSave(){
+  if(!S.project)return;
+  try{
+    saveCurrentProject();
+    const btn=document.getElementById('tb-save-btn');
+    if(btn){
+      btn.style.display='';
+      btn.textContent='✓ Saved';
+      btn.style.color='var(--green)';
+      btn.style.borderColor='rgba(74,222,128,.2)';
+      clearTimeout(btn._t);
+      btn._t=setTimeout(()=>{btn.textContent='💾';btn.style.color='var(--muted)';btn.style.borderColor='var(--bd)';},2500);
+    }
+  }catch(e){
+    console.warn('Auto-save failed:',e.message);
+    const btn=document.getElementById('tb-save-btn');
+    if(btn){btn.style.display='';btn.textContent='⚠️ Save failed';btn.style.color='var(--red)';}
+  }
+}
+
+function tbSave(){
+  if(!S.project){alert('No project open to save.');return;}
+  const btn=document.getElementById('tb-save-btn');
+  if(btn){btn.textContent='…';btn.style.color='var(--gold)';}
+  autoSave();
+  // Also show notification
+  showToast('Project saved ✓');
+}
+
+function showToast(msg,isError){
+  let t=document.getElementById('cin-toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='cin-toast';
+    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1b16;border:1px solid rgba(201,169,110,.3);color:var(--gold);padding:8px 18px;border-radius:20px;font-size:12px;font-family:Georgia,serif;z-index:9999;pointer-events:none;transition:opacity .3s;white-space:nowrap';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  t.style.borderColor=isError?'rgba(239,68,68,.3)':'rgba(201,169,110,.3)';
+  t.style.color=isError?'var(--red)':'var(--gold)';
+  t.style.opacity='1';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>{t.style.opacity='0';},2500);
+}
+
+function loadSavedProject(id){
+  try{
+    const raw=localStorage.getItem('cin_proj_'+id);
+    if(!raw)throw new Error('Project not found');
+    return JSON.parse(raw);
+  }catch(e){throw new Error('Could not load project: '+e.message);}
+}
+
+function deleteSavedProject(id){
+  localStorage.removeItem('cin_proj_'+id);
+  const idx=listSavedProjects().filter(p=>p.id!==id);
+  localStorage.setItem('cin_proj_index',JSON.stringify(idx));
+}
+
+function applyLoadedProject(data){
+  S.project={...data.project};
+  S.gear=data.gear||JSON.parse(JSON.stringify(DEFAULT_GEAR));
+  S.shots=data.shots||[];
+  S.analysis=data.analysis||{};
+  S.shotListText=data.shotListText||'';
+  S.activeShot=null;
+  S.filterScene='all';
+  S.page='cards';
+  renderTopBar();
+  // Show home screen after loading so user sees project summary
+  showPage();
+  renderHomeScreen();
+}
+
+// Export project as JSON file
+function exportProjectJSON(){
+  if(!S.project){alert('No project open.');return;}
+  const data={
+    _version:1,
+    project:S.project,
+    gear:S.gear,
+    shots:S.shots,
+    analysis:S.analysis,
+    shotListText:S.shotListText,
+    exportedAt:new Date().toISOString()
+  };
+  const fname=(S.project.name||'project').replace(/[^a-z0-9]/gi,'-').toLowerCase()+'-cinematographer.json';
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=fname;a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Import project from JSON file
+function importProjectJSON(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.project||!data.shots)throw new Error('Invalid project file format.');
+      applyLoadedProject(data);
+      // Close any open modal
+      const pmOv=document.getElementById('pm-overlay');
+      if(pmOv)pmOv.classList.remove('show');
+      showToast('Imported: '+data.project.name);
+    }catch(err){showToast('Import failed: '+err.message, true);}
+  };
+  reader.readAsText(file);
+}
+
+// Called directly from the file input's onchange attribute — 
+// this is the only reliable cross-browser/mobile way to handle file pick
+function handleImportChange(input){
+  if(input.files&&input.files[0]){
+    importProjectJSON(input.files[0]);
+    input.value=''; // reset so same file can be picked again
+  }
+}
+
+// Trigger the file picker — call this directly from onclick (not async/setTimeout)
+function triggerImport(){
+  const fi=document.getElementById('import-file-input');
+  if(fi) fi.click();
+}
+
+// ═══ PROJECT MANAGER ═══
+
+function openPM(){renderPM();document.getElementById('pm-overlay').classList.add('show');}
+function closePM(){document.getElementById('pm-overlay').classList.remove('show');}
+
+function renderPM(){
+  const c=document.getElementById('pm-content');
+  if(!c)return;
+  c.innerHTML='';
+
+  // Quick-access: go to home screen (full project manager)
+  const homeBtn=mk('button',{style:'display:block;width:100%;padding:11px;background:linear-gradient(135deg,var(--gold),var(--gold-d));border:none;border-radius:var(--radius);color:#1a1410;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:14px'});
+  homeBtn.textContent='🏠 Project Manager — Home';
+  homeBtn.onclick=()=>{closePM();goHome();};
+  c.appendChild(homeBtn);
+
+  // Current project quick actions
+  if(S.project){
+    const cur=mk('div',{style:'padding:12px 14px;background:rgba(201,169,110,.05);border:1px solid rgba(201,169,110,.18);border-radius:var(--radius);margin-bottom:12px'});
+    cur.appendChild(mk('div',{style:'font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.15em;margin-bottom:5px',txt:'Current Project'}));
+    cur.appendChild(mk('div',{style:'font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px',txt:S.project.name}));
+    cur.appendChild(mk('div',{style:'font-size:10px;color:var(--muted);margin-bottom:10px',txt:S.shots.length+' shots · '+Object.keys(S.analysis).length+' analyzed'}));
+    const row=mk('div',{style:'display:flex;gap:7px'});
+
+    const saveBtn=mk('button',{style:'flex:1;padding:8px;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.25);color:var(--gold);border-radius:var(--radius-sm);cursor:pointer;font-family:inherit;font-size:11px;font-weight:700'});
+    saveBtn.textContent='💾 Save';
+    saveBtn.onclick=()=>{
+      try{saveCurrentProject();saveBtn.textContent='✓ Saved';showToast('Saved ✓');setTimeout(()=>{saveBtn.textContent='💾 Save';},1500);}
+      catch(e){showToast(e.message,true);}
+    };
+    row.appendChild(saveBtn);
+
+    const expBtn=mk('button',{style:'flex:1;padding:8px;background:var(--bd2);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);cursor:pointer;font-family:inherit;font-size:11px'});
+    expBtn.textContent='↓ Export JSON';
+    expBtn.onmouseover=()=>{expBtn.style.borderColor='rgba(201,169,110,.3)';expBtn.style.color='var(--gold)';};
+    expBtn.onmouseout=()=>{expBtn.style.borderColor='var(--bd)';expBtn.style.color='var(--muted)';};
+    expBtn.onclick=exportProjectJSON;
+    row.appendChild(expBtn);
+
+    cur.appendChild(row);
+    c.appendChild(cur);
+  }
+
+  // Two quick-action buttons
+  const grid=mk('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px'});
+  const newB=mk('button',{cls:'btn-card',style:'padding:10px 12px'});
+  newB.innerHTML='<div class="bc-title">+ New</div><div class="bc-desc">Start a new project</div>';
+  newB.onclick=()=>{closePM();startNewProject();};
+  const impB=mk('button',{cls:'btn-card',style:'padding:10px 12px'});
+  impB.innerHTML='<div class="bc-title">↑ Import</div><div class="bc-desc">Load a .json file</div>';
+  impB.onclick=triggerImport;
+  grid.appendChild(newB);grid.appendChild(impB);
+  c.appendChild(grid);
+
+  // Saved list (compact)
+  const saved=listSavedProjects();
+  if(saved.length){
+    c.appendChild(mk('div',{style:'font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px',txt:'Saved Projects ('+saved.length+')'}));
+    saved.slice(0,8).forEach(meta=>{
+      const isCurrent=S.project&&S.project._id===meta.id;
+      const row=mk('div',{style:`display:flex;align-items:center;gap:8px;padding:8px 10px;background:${isCurrent?'rgba(201,169,110,.04)':'rgba(255,255,255,.02)'};border:1px solid ${isCurrent?'rgba(201,169,110,.25)':'var(--bd)'};border-radius:var(--radius-sm);margin-bottom:5px`});
+      const info=mk('div',{style:'flex:1;min-width:0'});
+      info.appendChild(mk('div',{style:'font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',html:meta.name+(isCurrent?' <span style="color:var(--gold);font-size:9px"> ●</span>':'')}));
+      info.appendChild(mk('div',{style:'font-size:10px;color:var(--muted)',txt:meta.shotCount+' shots · '+meta.analyzedCount+' analyzed'}));
+      row.appendChild(info);
+      if(!isCurrent){
+        const lb=mk('button',{style:'padding:4px 9px;background:var(--gold-bg);border:1px solid var(--gold-bd);color:var(--gold);border-radius:var(--radius-sm);cursor:pointer;font-size:10px;font-family:inherit;font-weight:600;white-space:nowrap'});
+        lb.textContent='Load';
+        lb.onclick=()=>{if(S.project)autoSave();try{applyLoadedProject(loadSavedProject(meta.id));closePM();showToast('Loaded: '+meta.name);}catch(err){showToast(err.message,true);}};
+        row.appendChild(lb);
+      }
+      c.appendChild(row);
+    });
+    if(saved.length>8){
+      c.appendChild(mk('div',{style:'font-size:10px;color:var(--muted);text-align:center;padding:6px',txt:'+ '+(saved.length-8)+' more — tap 🏠 Home to see all'}));
+    }
+  }
+}
+
+function startNewProject(){
+  if(S.project){
+    autoSave(); // save current before clearing
+    if(S.shots.length>0&&!confirm('Start a new project? "'+S.project.name+'" is saved and will stay in 📁 Projects.'))return;
+  }
+  S.project=null;S.gear=JSON.parse(JSON.stringify(DEFAULT_GEAR));
+  S.shots=[];S.analysis={};S.activeShot=null;S.filterScene='all';S.page='project';
+  renderTopBar();showPage();renderProjectPage();
+}
+
+// ═══ SIDEBAR COLLAPSE ═══
+
+function initCollapseBtn(){
+  const existing=document.getElementById('collapse-btn');
+  if(existing)existing.remove();
+  const cardsLayout=document.getElementById('cards-layout');
+  if(!cardsLayout)return;
+  const btn=document.createElement('button');
+  btn.id='collapse-btn';
+  btn.title='Toggle sidebar';
+  const panel=document.getElementById('left-panel');
+  const isCollapsed=panel&&panel.classList.contains('collapsed');
+  btn.textContent=isCollapsed?'›':'‹';
+  btn.onclick=toggleSidebar;
+  cardsLayout.appendChild(btn);
+}
+
+function toggleSidebar(){
+  const panel=document.getElementById('left-panel');
+  const btn=document.getElementById('collapse-btn');
+  if(!panel)return;
+  const collapsed=panel.classList.toggle('collapsed');
+  if(btn)btn.textContent=collapsed?'›':'‹';
+  localStorage.setItem('cin_sidebar_collapsed',collapsed?'1':'0');
+}
+
+// ═══ ANALYZE ALL ═══
+
+let _analyzeAllRunning=false;
+
+async function analyzeAllShots(){
+  if(_analyzeAllRunning)return;
+  const pending=S.shots.filter(s=>!S.analysis[s.id]);
+  if(!pending.length){alert('All shots are already analyzed.');return;}
+  if(!getActiveKey()){alert('Add a Gemini API key first (⚙ API Keys).');return;}
+  _analyzeAllRunning=true;
+
+  const btn=document.getElementById('analyze-all-btn');
+  const prog=document.getElementById('analyze-all-prog');
+  const label=document.getElementById('analyze-all-label');
+  const total=pending.length;
+  let done=0,errors=0;
+
+  if(btn)btn.disabled=true;
+
+  for(const shot of pending){
+    if(!_analyzeAllRunning)break; // cancelled
+    if(label)label.textContent=`Analyzing ${shot.id}… (${done+1}/${total})`;
+    try{
+      const result=await analyzeShot(shot);
+      S.analysis[shot.id]=result;
+      done++;
+      if(prog)prog.style.width=Math.round((done/total)*100)+'%';
+      renderShots();
+      // Update right panel if this is the active shot
+      if(S.activeShot&&S.activeShot.id===shot.id){
+        const aDiv=document.querySelector('#right-panel .a-content')||document.createElement('div');
+        formatAnalysis(result,aDiv);
+      }
+    }catch(e){
+      errors++;
+      done++;
+      if(prog)prog.style.width=Math.round((done/total)*100)+'%';
+      // Brief pause on rate-limit errors
+      if(e.message&&e.message.includes('429'))await new Promise(r=>setTimeout(r,3000));
+    }
+    // Small gap between shots to be kind to the API
+    await new Promise(r=>setTimeout(r,500));
+  }
+
+  _analyzeAllRunning=false;
+  autoSave();
+  renderTopBar();
+  if(btn)btn.disabled=false;
+  const resultMsg=errors>0?`Done: ${done-errors} analyzed, ${errors} failed`:`All ${done} shots analyzed`;
+  if(label)label.textContent=resultMsg;
+  setTimeout(()=>{
+    const stillPending=S.shots.filter(s=>!S.analysis[s.id]).length;
+    if(label)label.textContent=stillPending===0?'✓ All Analyzed':'⚡ Analyze All Shots';
+    if(stillPending===0&&btn)btn.disabled=true;
+    if(prog)prog.style.width='0%';
+  },3000);
+}
+
 // ═══ INIT ═══
 
 window.openShot=openShot;
 window.openExport=openExport;
-document.getElementById('s-overlay').addEventListener('click',function(e){if(e.target===this)closeSettings();});
-renderTopBar();
-if(!getActiveKey())setTimeout(openSettings,400);
-renderProjectPage();
+window.openPM=openPM;
+window.closePM=closePM;
+window.analyzeAllShots=analyzeAllShots;
+window.goHome=goHome;
+
+// Run everything that touches the DOM only after full parse
+document.addEventListener('DOMContentLoaded',function(){
+  try{
+    // Click-outside to close overlays
+    const sOv=document.getElementById('s-overlay');
+    const pmOv=document.getElementById('pm-overlay');
+    const expOv=document.getElementById('exp-overlay');
+    if(sOv)sOv.addEventListener('click',function(e){if(e.target===this)closeSettings();});
+    if(pmOv)pmOv.addEventListener('click',function(e){if(e.target===this)closePM();});
+    if(expOv)expOv.addEventListener('click',function(e){if(e.target===this)closeExport();});
+
+    // Heartbeat auto-save every 30s + on visibility change (phone lock etc)
+    setInterval(()=>{if(S.project)autoSave();},30000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S.project)autoSave();});
+    window.addEventListener('pagehide',()=>{if(S.project)autoSave();});
+    window.addEventListener('beforeunload',()=>{if(S.project)autoSave();});
+
+    // Boot: load most recent project into memory, then show home screen
+    renderTopBar();
+    if(!getActiveKey())setTimeout(openSettings,600);
+    const saved=listSavedProjects();
+    if(saved.length>0){
+      try{
+        // Load the most recent project into state silently
+        const data=loadSavedProject(saved[0].id);
+        S.project={...data.project};
+        S.gear=data.gear||JSON.parse(JSON.stringify(DEFAULT_GEAR));
+        S.shots=data.shots||[];
+        S.analysis=data.analysis||{};
+        S.shotListText=data.shotListText||'';
+        renderTopBar();
+      }catch(e){console.warn('Boot restore failed:',e);}
+    }
+    // Always show home screen — let the user decide what to do
+    renderHomeScreen();
+  }catch(fatalErr){
+    console.error('Boot error:',fatalErr);
+    document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0c0b09;color:#c9a96e;font-family:Georgia,serif;text-align:center;padding:30px"><div><div style="font-size:36px;margin-bottom:16px">🎬</div><div style="font-size:16px;margin-bottom:8px">Cinematographer AI</div><div style="font-size:12px;color:#8a7f72;margin-bottom:20px">'+fatalErr.message+'</div><button onclick="localStorage.clear();location.reload()" style="background:#c9a96e;border:none;padding:10px 20px;border-radius:8px;color:#1a1410;cursor:pointer;font-family:Georgia,serif;font-size:13px">Clear Cache &amp; Restart</button></div></div>';
+  }
+});
 
 </script>
 
