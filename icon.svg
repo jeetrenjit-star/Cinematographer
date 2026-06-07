@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="#0c0b09"/>
+  
+  <!-- Outer ring -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#c9a96e" stroke-width="12"/>
+  
+  <!-- Film frame holes - top -->
+  <rect x="80" y="70" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="150" y="70" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="220" y="70" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="290" y="70" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="360" y="70" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  
+  <!-- Film frame holes - bottom -->
+  <rect x="80" y="412" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="150" y="412" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="220" y="412" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="290" y="412" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  <rect x="360" y="412" width="40" height="30" rx="6" fill="#c9a96e" opacity="0.6"/>
+  
+  <!-- Camera lens circle -->
+  <circle cx="256" cy="256" r="130" fill="#1a1610"/>
+  <circle cx="256" cy="256" r="115" fill="none" stroke="#c9a96e" stroke-width="6" opacity="0.4"/>
+  
+  <!-- Golden aperture blades -->
+  <circle cx="256" cy="256" r="85" fill="#0f0e0c"/>
+  <circle cx="256" cy="256" r="72" fill="#161310"/>
+  
+  <!-- Aperture lines -->
+  <line x1="256" y1="184" x2="256" y2="328" stroke="#c9a96e" stroke-width="3" opacity="0.3"/>
+  <line x1="184" y1="256" x2="328" y2="256" stroke="#c9a96e" stroke-width="3" opacity="0.3"/>
+  <line x1="207" y1="207" x2="305" y2="305" stroke="#c9a96e" stroke-width="3" opacity="0.3"/>
+  <line x1="305" y1="207" x2="207" y2="305" stroke="#c9a96e" stroke-width="3" opacity="0.3"/>
+  
+  <!-- Central golden dot -->
+  <circle cx="256" cy="256" r="28" fill="url(#goldGrad)"/>
+  <circle cx="256" cy="256" r="14" fill="#0c0b09"/>
+  <circle cx="256" cy="256" r="6" fill="#c9a96e"/>
+  
+  <!-- AI text -->
+  <text x="256" y="370" font-family="Georgia, serif" font-size="32" font-weight="bold" 
+        fill="#c9a96e" text-anchor="middle" letter-spacing="8">AI</text>
+  
+  <defs>
+    <radialGradient id="goldGrad" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#e8c882"/>
+      <stop offset="100%" stop-color="#a07840"/>
+    </radialGradient>
+  </defs>
+</svg>

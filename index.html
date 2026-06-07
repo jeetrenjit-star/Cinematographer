@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cinematographer AI</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a96e;--gold-d:#a07840;--gold-bg:rgba(201,169,110,.08);--gold-bd:rgba(201,169,110,.25);
+  --bg:#0c0b09;--bg2:#161410;--bg3:#1e1b16;--text:#ece4d8;--dim:#8a7f72;--muted:#5c544a;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.04);
+  --red:#f87171;--green:#4ade80;--blue:#60a5fa;
+  --radius:10px;--radius-sm:6px;--radius-lg:14px;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.6}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(201,169,110,.15);border-radius:3px}
+#app{height:100vh;display:flex;flex-direction:column}
+#topbar{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;background:rgba(12,11,9,.97);flex-shrink:0;z-index:50}
+.tb-logo{width:28px;height:28px;background:linear-gradient(135deg,var(--gold),var(--gold-d));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;box-shadow:0 2px 8px rgba(201,169,110,.2)}
+.tb-name{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--text)}
+.tb-sub{font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:1px}
+#tb-tags{margin-left:auto;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10px;color:var(--muted);background:var(--bd2);border-radius:var(--radius-sm);padding:2px 7px;border:1px solid var(--bd);white-space:nowrap}
+.tag.active-key{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-bd)}
+.tag-btn{cursor:pointer;transition:all .2s;font-size:10px;border-radius:var(--radius-sm);padding:3px 9px;border:1px solid var(--bd);background:var(--bd2);color:var(--dim);font-family:inherit;white-space:nowrap}
+.tag-btn:hover{border-color:var(--gold-bd);color:var(--gold);background:var(--gold-bg)}
+.tag-btn.on{color:#1a1410;background:var(--gold);border-color:var(--gold);font-weight:600}
+#settings-btn{background:var(--bd2);border:1px solid var(--bd);color:var(--dim);border-radius:var(--radius-sm);padding:4px 10px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .2s}
+#settings-btn:hover{border-color:var(--gold-bd);color:var(--gold)}
+#main{flex:1;overflow:hidden;display:flex;position:relative}
+#page{flex:1;overflow-y:auto}
+#cards-layout{display:none;flex:1;overflow:hidden}
+#cards-layout.show{display:flex}
+#left-panel{width:300px;flex-shrink:0;overflow-y:auto;border-right:1px solid var(--bd)}
+#right-panel{flex:1;overflow-y:auto;background:var(--bg)}
+#tips-page{flex:1;overflow-y:auto;display:none;background:var(--bg)}
+#tips-page.show{display:block}
+.fpage{max-width:520px;margin:0 auto;padding:36px 20px 80px}
+.fpage-wide{max-width:700px;margin:0 auto;padding:28px 20px 80px}
+.eyebrow{font-size:10px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.pg-title{font-size:24px;font-weight:300;color:var(--text);margin:0 0 5px;letter-spacing:-.01em}
+.pg-sub{color:var(--dim);font-size:13px}
+.pg-hdr{text-align:center;margin-bottom:28px}
+.field-grp{margin-bottom:14px}
+.field-lbl{display:block;font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.field-hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.gap-col{display:flex;flex-direction:column;gap:14px}
+.stacked{display:flex;flex-direction:column;gap:8px}
+input,textarea,select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:var(--radius-sm);padding:7px 10px;color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:rgba(201,169,110,.4);background:rgba(255,255,255,.06)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+select{background:var(--bg2);cursor:pointer}
+textarea{resize:vertical;line-height:1.7;font-family:'Courier New',monospace;font-size:12px}
+.btn-prim{width:100%;padding:11px;background:linear-gradient(135deg,var(--gold),var(--gold-d));border:none;border-radius:var(--radius);color:#1a1410;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;font-family:inherit;transition:opacity .2s;box-shadow:0 4px 12px rgba(201,169,110,.2)}
+.btn-prim:disabled{opacity:.35;cursor:not-allowed}
+.btn-prim:not(:disabled):hover{opacity:.9}
+.btn-ghost{background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px;font-family:inherit;padding:0;transition:color .2s}
+.btn-ghost:hover{color:var(--gold)}
+.btn-card{padding:14px 16px;background:rgba(255,255,255,.025);border:1px solid var(--bd);border-radius:var(--radius);color:var(--text);cursor:pointer;text-align:left;width:100%;font-family:inherit;transition:all .2s}
+.btn-card:hover,.btn-card.hi{border-color:var(--gold-bd);background:var(--gold-bg)}
+.bc-title{font-size:14px;font-weight:600;margin-bottom:4px}.bc-desc{font-size:11px;color:var(--dim);line-height:1.5}
+.btn-rm{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);color:var(--red);border-radius:var(--radius-sm);padding:3px 8px;cursor:pointer;font-size:10px;flex-shrink:0;font-family:inherit}
+.btn-add{background:var(--gold-bg);border:1px dashed rgba(201,169,110,.3);border-radius:var(--radius-sm);padding:7px;color:var(--gold);font-size:11px;cursor:pointer;width:100%;margin-top:4px;font-family:inherit}
+.sec-lbl{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.12em}
+.sec-lbl::after{content:'';flex:1;height:1px;background:rgba(201,169,110,.15)}
+.gear-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;background:rgba(255,255,255,.02);border-radius:var(--radius-sm);padding:7px 9px}
+.gear-row input,.gear-row select{padding:5px 8px;font-size:11px}
+.info-box{padding:10px 12px;background:rgba(201,169,110,.04);border:1px solid rgba(201,169,110,.12);border-radius:var(--radius);font-size:12px;color:#a89070;line-height:1.6;margin-bottom:12px}
+.err-box{padding:9px 11px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:var(--radius-sm);color:var(--red);font-size:12px;margin-top:8px;line-height:1.5}
+.p-hdr{padding:11px 13px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:10}
+.f-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.f-tab{padding:3px 8px;border-radius:var(--radius-sm);font-size:10px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s}
+.f-tab.active{background:var(--gold-bg);border-color:var(--gold-bd);color:var(--gold)}
+.s-card{background:rgba(255,255,255,.025);border:1px solid var(--bd);border-radius:var(--radius);padding:10px;cursor:pointer;transition:all .15s;margin-bottom:6px}
+.s-card:hover{background:rgba(201,169,110,.035);border-color:rgba(201,169,110,.18)}
+.s-card.active{background:rgba(201,169,110,.06);border-color:rgba(201,169,110,.28)}
+.s-badge{font-size:9px;font-weight:700;color:#1a1410;background:var(--gold);border-radius:3px;padding:2px 5px}
+.sz-badge{font-size:9px;font-weight:700;border-radius:3px;padding:2px 5px}
+.s-desc{font-size:11px;color:#b8b0a5;line-height:1.5;margin:5px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-meta{font-size:10px;color:var(--muted);margin-top:3px}
+.sc-grp{margin-bottom:16px}
+.sc-hdr{font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.sc-count{font-size:9px;color:#1a1410;background:var(--gold);border-radius:3px;padding:1px 4px}
+.sc-name{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;font-size:10px}
+.analyzed-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.a-content h3{color:var(--gold);font-size:13px;font-weight:700;margin:22px 0 10px;padding:8px 12px;background:rgba(201,169,110,.05);border-left:2px solid var(--gold);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.a-content h3:first-child{margin-top:0}
+.a-content p{color:#b8b0a5;font-size:12px;line-height:1.75;margin:4px 0;padding:0 14px}
+.a-content li{color:#b8b0a5;font-size:12px;line-height:1.65;margin-bottom:3px;padding-left:2px}
+.a-content ul{padding-left:28px;margin:4px 0 8px}
+.a-content code{display:block;font-size:11px;color:#c8bfb0;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);padding:4px 12px;font-family:'Courier New',monospace;margin:2px 0;overflow-x:auto;line-height:1.5}
+.a-content hr{border:none;border-top:1px solid rgba(255,255,255,.05);margin:14px 0}
+.a-content strong{color:var(--text)}
+.a-content table{width:calc(100% - 28px);border-collapse:collapse;font-size:11px;margin:6px 14px 10px}
+.a-content th{color:var(--gold);text-align:left;padding:5px 8px;border-bottom:1px solid var(--gold-bd);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10px}
+.a-content td{padding:5px 8px;border-bottom:1px solid var(--bd2);color:#b8b0a5;vertical-align:top}
+.a-content tr:hover td{background:rgba(255,255,255,.015)}
+.a-loading{text-align:center;padding:60px 20px}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spin{animation:spin 3s linear infinite;display:inline-block;font-size:40px;opacity:.7}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;text-align:center;color:var(--muted)}
+#s-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px;backdrop-filter:blur(4px)}
+#s-overlay.show{display:flex}
+#s-modal{background:#17140f;border:1px solid var(--gold-bd);border-radius:var(--radius-lg);width:min(620px,100%);padding:24px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.key-row{padding:12px;background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:var(--radius);margin-bottom:8px}
+.key-row.is-active{border-color:rgba(201,169,110,.28);background:rgba(201,169,110,.025)}
+.key-top{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+.key-num{font-size:10px;font-weight:700;color:#1a1410;background:var(--gold);border-radius:3px;padding:2px 6px;flex-shrink:0}
+.a-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 6px rgba(74,222,128,.4)}
+.model-btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.m-btn{padding:4px 9px;border-radius:var(--radius-sm);font-size:11px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s}
+.m-btn:hover{border-color:var(--gold-bd);color:var(--gold)}
+.m-btn.active{background:var(--gold-bg);border-color:var(--gold-bd);color:var(--gold)}
+.m-btn.new{border-color:rgba(96,165,250,.25);color:var(--blue)}
+.m-btn.new.active{background:rgba(96,165,250,.08);border-color:var(--blue);color:var(--blue)}
+.key-input-row{display:flex;gap:6px}
+.key-status{font-size:10px;margin-top:5px;min-height:14px}
+.key-status.ok{color:var(--green)}.key-status.err{color:var(--red)}
+.set-btn{background:rgba(255,255,255,.04);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);padding:3px 8px;cursor:pointer;font-size:10px;font-family:inherit;flex-shrink:0;white-space:nowrap;transition:all .15s}
+.set-btn:hover{border-color:var(--gold-bd);color:var(--gold)}
+.set-btn.on{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.2);color:var(--green)}
+.test-btn{background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.2);color:var(--blue);border-radius:var(--radius-sm);padding:3px 8px;cursor:pointer;font-size:10px;font-family:inherit;flex-shrink:0;transition:all .15s}
+.test-btn:hover{background:rgba(96,165,250,.12)}
+.tips-layout{display:flex;height:100%}
+.tips-sidebar{width:180px;flex-shrink:0;border-right:1px solid var(--bd);padding:12px 10px;overflow-y:auto;background:rgba(0,0,0,.2)}
+.tips-content{flex:1;overflow-y:auto;padding:24px 28px 60px}
+.tip-cat-btn{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--dim);font-family:inherit;font-size:11px;padding:6px 9px;border-radius:var(--radius-sm);cursor:pointer;margin-bottom:2px;transition:all .15s;line-height:1.4}
+.tip-cat-btn:hover{background:var(--gold-bg);color:var(--gold)}
+.tip-cat-btn.active{background:var(--gold-bg);color:var(--gold);font-weight:600;border-color:var(--gold-bd)}
+.tip-section-title{font-size:20px;font-weight:300;color:var(--text);margin-bottom:5px;letter-spacing:-.01em}
+.tip-section-sub{font-size:12px;color:var(--dim);margin-bottom:20px;line-height:1.6}
+.tip-card{background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:var(--radius);padding:16px;margin-bottom:12px;transition:border-color .2s}
+.tip-card:hover{border-color:rgba(201,169,110,.2)}
+.tip-card-title{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.tip-card-body{font-size:12px;color:#b0a898;line-height:1.75}
+.tip-card-body p{margin-bottom:8px}.tip-card-body p:last-child{margin-bottom:0}
+.tip-code{display:block;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.07);border-radius:var(--radius-sm);padding:10px 12px;font-family:'Courier New',monospace;font-size:10px;color:#c8bfb0;margin:8px 0;line-height:1.65;white-space:pre-wrap}
+.ref-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.ref-table th{color:var(--gold);text-align:left;padding:5px 8px;border-bottom:1px solid var(--gold-bd);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10px}
+.ref-table td{padding:5px 8px;border-bottom:1px solid var(--bd2);color:#b0a898;vertical-align:top}
+.ref-table tr:hover td{background:rgba(255,255,255,.015)}
+.tips-source{font-size:10px;color:var(--muted);margin-top:12px;padding-top:8px;border-top:1px solid var(--bd);font-style:italic}
+</style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0c0b09">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CinemaAI">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="tb-logo">🎬</div>
+    <div><div class="tb-name">CINEMATOGRAPHER AI</div><div class="tb-sub">Shot Planning · Gemini</div></div>
+    <div id="tb-tags"></div>
+    <button id="export-btn" onclick="openExport()" style="background:var(--bd2);border:1px solid var(--bd);color:var(--dim);border-radius:var(--radius-sm);padding:4px 10px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .2s;margin-right:4px" onmouseover="this.style.borderColor='rgba(201,169,110,.35)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--dim)'">↓ Export</button>
+  <button id="settings-btn" onclick="openSettings()">⚙ API Keys</button>
+  </header>
+  <main id="main">
+    <div id="page"></div>
+    <div id="cards-layout"><div id="left-panel"></div><div id="right-panel"></div></div>
+    <div id="tips-page"><div class="tips-layout"><div class="tips-sidebar" id="tips-sidebar"></div><div class="tips-content" id="tips-content"></div></div></div>
+  </main>
+</div>
+<div id="s-overlay"><div id="s-modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div><div class="eyebrow" style="text-align:left;margin-bottom:3px">Configuration</div><h2 style="font-size:18px;font-weight:300;color:var(--text);margin:0">API Keys &amp; Model</h2></div>
+    <button class="btn-ghost" style="font-size:16px;padding:4px" onclick="closeSettings()">✕</button>
+  </div>
+  <div id="s-content"></div>
+</div></div>
+<script>
+'use strict';
+
+
+// ═══ KNOWLEDGE BASE — Built from 6-volume series on the craft of cinema ═══
+
+const DIRECTOR_SIGNATURES={
+  Kubrick:{lens:"18mm wide + 200mm telephoto extremes — avoids the comfortable middle",movement:"One-point perspective lock-off. Held shots as emotional torture.",light:"Barry Lyndon f/0.7 candlelight only. The Shining: fluorescent overhead surveillance.",color:"Antiseptic cool for institutions. Warm candlelight for the doomed.",principle:"Symmetry is power. Asymmetry is madness. Every frame is a thesis statement."},
+  Fincher:{lens:"32-35mm locked primes at f/4-5.6. Everything legible. Everything watched.",movement:"Imperceptible slow push-in. Surveillance — the camera moves so slowly it cannot be caught.",light:"Motivated overhead. Muted environments. Faces visible but barely — the ambiguity of the seen.",color:"Muted greens and browns. Deep shadows. Gone Girl: warm for a thriller — defied convention deliberately.",principle:"Clinical precision. Every element controlled. The world is monitored and the camera agrees."},
+  Villeneuve:{lens:"24-35mm for scale. Long for the face pressed against the monolith.",movement:"Slow crane. Gradual reveal. Scale is earned — never given.",light:"Deakins: motivated naturalism. Color zone theory — geography equals color.",color:"Muted natural tones. One saturated accent. Restraint makes the accent sing.",principle:"The human is small. The force confronting them is vast. Composition IS theme."},
+  Scorsese:{lens:"Variety. Steadicam wide tracks. Dolly zoom for revelation.",movement:"Restless. Kinetic. Choreographed to music. The camera has the energy of the protagonist.",light:"Warm interiors. Chiaroscuro for the morally complex. Practicals as motivation.",color:"Rich saturated palette. Reds and ambers for corruption and pleasure.",principle:"The camera moves with the story. Cut to music — it is structure not decoration. Freeze what you want mythologized."},
+  Coppola:{lens:"Medium range. Depth — everything in frame earning its place.",movement:"Patient long takes. The staged scene allowed to breathe. Operatic patience.",light:"Willis chiaroscuro. Single source. Eyes in shadow. Light reveals what the character chooses to show.",color:"Golden, sourcey. One direction. Storaro: color as psychological geography.",principle:"Light morally. Stage for the long take. Darkness is character. What you withhold is power."},
+  Ritchie:{lens:"Moderate. Fast cutting over careful composition.",movement:"Whip pans. Snap zooms. Crash zooms. Speed serves the caper's architecture.",light:"Warm saturated interiors — ambers, golds, smoky browns. Clear silhouettes for fast visual reads.",color:"Warm=inside, cool=outside, low-key=scheming, high-key=action.",principle:"Visual rhythm IS dialogue rhythm. Style is allowed to be fun. Freeze frames name the players."},
+  Nolan:{lens:"IMAX at scale. Practical reality over VFX.",movement:"Physical truth. Real locations. Real motion.",light:"Natural motivated sources. The commitment to capturing real things in real light.",color:"Desaturated realism. The color of the actual world.",principle:"Constraint is invention. Physical reality on screen. Scale through composition not CGI."}
+};
+
+const GENRE_SPECS={
+  "Psychological Thriller":{shadows:"Cold teal-cyan (185-200° hue, 15-25% sat)",highlights:"Amber-yellow (35-45°, 25-40% sat)",saturation:"55-70% baseline",ire_faces:"40-55 IRE",shadow_floor:"0-8 IRE — crush allowed and welcomed",key_temp:"2800-3200K tungsten",fill_temp:"4500-5600K cool fill for temperature split",lens:"50-100mm — compression reads as surveillance",light:"Hard to semi-hard. Cross and under-lighting for moral ambiguity.",contrast:"1:8+ minimum",expose:"1-2 stops below meter",move:"Unmotivated slow push-in — inevitability without reason",avoid:"High saturation. Soft wrap lighting (makes characters trustworthy). Handheld as default."},
+  "Neo-Noir":{shadows:"Cold teal-cyan with hard graphic edges",highlights:"Sodium vapor amber practicals",saturation:"50-65%",ire_faces:"35-50 IRE",key_temp:"2500-3000K",fill_temp:"5600K — maximum temperature split",lens:"50-85mm",light:"Hard. Motivated venetian blind shadow bars. Practicals only.",contrast:"1:16+",expose:"2 stops below meter",move:"Static locked camera.",lut:"Deep teal shadows, amber practicals, near-monochrome"},
+  "Epic Drama":{shadows:"Warm brown-black (30-40° hue, 10-20% sat)",highlights:"Luminous to 85-90 IRE",saturation:"65-80%",ire_faces:"50-65 IRE",shadow_floor:"5-15 IRE — warm shadows, never cold",key_temp:"2800-3400K — golden hour baseline",interior_temp:"1800-2200K — candlelight for interiors",lens:"18-28mm landscape, 85-135mm faces. Anamorphic preferred.",light:"Golden hour natural. Willis chiaroscuro for interiors. One dominant source direction.",contrast:"1:4-1:6",move:"Gradual crane. Long tracking shots.",avoid:"Flat even lighting (reads television). Cool temperature interiors."},
+  "Contemporary Romance":{shadows:"Warm peachy-brown (20-35°, 20-30% sat)",highlights:"Allow bloom to 85-90 IRE",saturation:"80-95%",ire_faces:"55-70 IRE",shadow_floor:"15-25 IRE — open",key_temp:"3200-4500K",lens:"50-85mm",light:"Large soft window light. Loop or butterfly for beauty.",contrast:"1:2-1:3",expose:"+1/3 stop",move:"Gentle breathing handheld",avoid:"Cold shadow tones. Confusing romance with mere prettiness."},
+  "Action":{shadows:"Cold blue-black (200-220° hue)",saturation:"55-70% — teal-orange split",ire_faces:"40-55 IRE",key_temp:"4500-5600K",lens:"24-35mm — immersion",light:"Hard. Motivated chaos. Background dark, subject lit.",contrast:"1:6+",move:"Handheld. Steadicam. 48-120fps slow-mo for hero moments.",avoid:"Even ambient lighting that removes geography."},
+  "Horror":{shadows:"Cold blue-green (160-180°, 20-30% sat)",saturation_horror:"30-50%",ire_faces:"20-35 IRE",shadow_floor:"0-5 IRE — absolute black",key_temp:"3200K institutional or 4500K cold corridor",lens:"14-24mm distortion for confinement, 135-200mm surveillance",light:"Minimum necessary. Practicals only. Anti-fill — the shadow IS the monster.",contrast:"No fill. Absolute shadow.",move:"Static held shot on empty space — pattern recognition creates dread.",avoid:"Showing the monster fully. Over-using Dutch angle. Bright evenly-lit spaces. Soft fill."},
+  "Science Fiction":{sub:"Dystopian: 40-60% sat, cold grey-blue, 30-45 IRE. Cyberpunk: 50-70% sat + neon, 25-40 IRE, neon contamination.",light:"Practical sources as world-building — the technology of illumination reveals the society.",lens:"Full spectrum. Frame through technology — helmets, screens, grids."},
+  "Crime Drama":{shadows:"Urban amber-black. Sodium vapor contamination.",saturation:"55-70%",ire_faces:"35-50 IRE",key_temp:"2500-3200K",lens:"50-85mm",light:"Hard motivated sources. Pool of light=scheming. Darkness=consequence.",contrast:"1:8+"},
+  "Documentary Realism":{approach:"Available light absolute. Do not resolve mixed color temps — the mismatch IS the texture of reality.",saturation:"85-100%",lens:"24-200mm zoom reactive frame. Slightly imperfect framing is authenticity.",move:"Shoulder/handheld. Reactive. Camera responds to events.",avoid:"Tripod as default. Correcting mixed color temperature. Heavy aesthetic grading. Adding fill when director says real."}
+};
+
+const EMOTION_MAP=[
+  {e:"lonely",fl:"85-135mm",ap:"f/1.4-2.0",ld:"side key",kT:"4500-5600K",ratio:"4:1-8:1",mov:"imperceptible push-in",notes:"Long lens compresses the world away. Subject isolated in their own frame."},
+  {e:"trapped",fl:"18-28mm",ap:"f/4-5.6",ld:"below or venetian bars",kT:"3000-3200K",ratio:"6:1-10:1",mov:"orbit or static",notes:"Wide lens makes walls curve inward. Low angle gives ceiling weight."},
+  {e:"threatening",fl:"24-35mm",ap:"f/2.8-4",ld:"below or raking side",kT:"mixed / wrong temp",ratio:"8:1+",mov:"slow push-in",notes:"Wrong color temperature is a tool not an error."},
+  {e:"powerful",fl:"50-85mm",ap:"f/2.8",ld:"45° above Rembrandt",kT:"4500-5000K",ratio:"3:1-4:1",mov:"static",notes:"Camera below eye level. Subject fills frame from below. They loom."},
+  {e:"vulnerable",fl:"50-85mm",ap:"f/1.4-2.0",ld:"45° soft loop",kT:"3200-4500K",ratio:"1.5:1-2:1",mov:"gentle breathing handheld",notes:"Soft light open shadows. The world can see them."},
+  {e:"nostalgic",fl:"35-50mm",ap:"f/1.4-2.0",ld:"45° warm key",kT:"3200-4000K",ratio:"2:1-3:1",mov:"slow drift",notes:"Consider vintage glass — memory is never pin-sharp."},
+  {e:"dreamlike",fl:"vintage glass",ap:"f/1.4",ld:"multiple or wrong-direction sources",kT:"mixed",ratio:"variable",mov:"unmotivated",notes:"Helios 44 swirly bokeh ideal."},
+  {e:"chaotic",fl:"18-28mm",ap:"f/2.8",ld:"multiple competing",kT:"mixed — no dominant color",ratio:"blown",mov:"aggressive reactive handheld",notes:"The camera cannot hold a position."},
+  {e:"paranoid",fl:"200-400mm",ap:"f/2.8-4",ld:"overhead surveillance",kT:"5600K+ cold",ratio:"4:1-6:1",mov:"slow optical zoom",notes:"The compression of the telephoto = feeling of being observed."},
+  {e:"intimate",fl:"50-85mm",ap:"f/1.4-2.0",ld:"45° soft warm",kT:"2700-3200K",ratio:"2:1",mov:"slow push",notes:"Only the person and the light exist."},
+  {e:"sad",fl:"50-85mm",ap:"f/2.0",ld:"window soft — diffused daylight",kT:"3200-4000K",ratio:"2:1",mov:"gentle push or static",notes:"Sadness is warm — not blue. Sadness is candlelight."},
+  {e:"epic",fl:"16-24mm",ap:"f/8-11",ld:"natural sun",kT:"natural",ratio:"natural",mov:"slow aerial or crane reveal",notes:"Deep focus — everything matters."},
+  {e:"joyful",fl:"35-50mm",ap:"f/2.8-4",ld:"direct sun or large bounce",kT:"4000-5500K",ratio:"low",mov:"moving with subject",notes:"Sky in frame = freedom."},
+  {e:"institutional",fl:"50mm",ap:"f/5.6-8",ld:"overhead fluorescent",kT:"4000-5000K+green",ratio:"1:1",mov:"locked or tracking",notes:"Surveillance aesthetic. Everything watched."},
+  {e:"numb",fl:"long telephoto",ap:"f/2.8",ld:"flat directionless ambient",kT:"5000-6500K",ratio:"1:1",mov:"static",notes:"The camera, like the character, refuses to feel."},
+  {e:"passionate",fl:"50-85mm",ap:"f/1.4",ld:"backlit + warm key",kT:"3000-3500K",ratio:"3:1-4:1",mov:"slow orbit",notes:"Backlight for the halo of desire."},
+  {e:"adrift",fl:"35mm",ap:"f/2.8-4",ld:"ambient only",kT:"5000-6500K",ratio:"low",mov:"breathing handheld",notes:"The character is unanchored."},
+  {e:"timeless",fl:"50-65mm",ap:"f/2.8-4",ld:"Rembrandt 45/45",kT:"4500-5000K",ratio:"2:1-3:1",mov:"static",notes:"The setup that has existed in painting for 400 years."},
+  {e:"tender",fl:"50-85mm",ap:"f/2.0-2.8",ld:"soft side — large source",kT:"4000-4500K",ratio:"2:1",mov:"static or slight drift",notes:"The world is careful around this person."}
+];
+
+const PORTRAIT_LIGHTING={
+  short:{d:"Key on the FAR (smaller) side — shadow dominates the near side.",f:"Face reads narrower. Interior hidden. Interiority.",r:"2700-3200K, ratio 1:4-1:8",u:"Drama, psychological tension, thriller, moral ambiguity",note:"At high ratios (1:8+) always use short. Broad at high ratio puts shadow where it has no purpose."},
+  broad:{d:"Key on the NEAR (larger) side — lit area dominates.",f:"Open, extroverted, transparent. Nothing to hide.",r:"3200-4500K, ratio 1:2-1:4",u:"Authority, documentary, candid, genuine characters",note:"Broad lighting feels honest."},
+  rembrandt:{d:"45° horizontal, 45° vertical — creates triangle of light on shadow cheek.",f:"Classic drama. Dimensionality and depth. The workhorse.",r:"Any. Ratio 1:3-1:4.",u:"Most narrative drama. The default for serious character work.",note:"Triangle must not touch the near eye (too flat) nor merge with shadow (too dark). High cheekbones form it naturally."},
+  split:{d:"Key at exactly 90° horizontal — face divided precisely in half.",f:"Confrontation. Duality. Moral crisis. The divided self.",r:"1:8+ — no fill. The line is the statement.",u:"Villain reveals. Moral crisis. Confession.",note:"The line down the nose is the most powerful tool in portrait lighting."},
+  loop:{d:"30-45° horizontal, 30-40° vertical — small loop shadow from nose.",f:"Flattering. Natural. The character at their best.",r:"1:2-1:3",u:"Romance. Beauty. Approachable characters.",note:"The most flattering setup."},
+  butterfly:{d:"Key directly above camera axis elevated ~45°. Strong cheekbone shadows.",f:"Glamour. Authority. Power. The butterfly shadow under the nose.",r:"1:3",u:"Power characters. Classic Hollywood glamour.",note:"Communicates the person knows they are beautiful."},
+  under_light:{d:"Below chin level aimed upward. Reversed shadow map.",f:"Horror. Threat. The supernatural. The reversed-normals monster.",r:"No fill.",u:"Horror villain reveals. Supernatural. Anyone monstrous.",note:"Natural light comes from above. Reversing it is immediately, viscerally wrong."},
+  overhead:{d:"Directly above pointed down. Heavy brow shadow over eyes.",f:"Institutional dread. Or spiritual light from above.",r:"1:1-2:1 flat, or no fill for dread",u:"Office defeat. Surveillance. Spiritual revelation.",note:"The Kubrick institutional horror overhead."}
+};
+
+const LENS_PSYCHOLOGY=[
+  {r:"12-21mm",c:"Ultra-wide. Severe distortion. Vertiginous.",e:"Horror distortion. Confinement. POV immersion.",dir:"Kubrick (Shining hallways). PTA Steadicam."},
+  {r:"24-28mm",c:"Wide. Context-heavy. Honest environment.",e:"Documentary. Action geography. Physical truth.",dir:"Terrence Malick. PTA tracking shots."},
+  {r:"35mm",c:"Humanist wide. Natural. Observational.",e:"Observational drama. Documentary hybrid. Human-scale.",dir:"Ozu. Bresson. The lens of observation."},
+  {r:"50mm",c:"Normal. Invisible. Honest. No comment.",e:"The universal default. Every genre. When the story is enough.",dir:"Ozu. Bresson. Wes Anderson. The lens that trusts."},
+  {r:"85mm",c:"Portrait. Slight compression. Flattering.",e:"Romance close-ups. Character study. The face as landscape.",dir:"Sofia Coppola. The lover seen from respectful distance."},
+  {r:"100-135mm",c:"Short telephoto. Beautiful compression.",e:"Intimate drama. Surveillance feel. Emotional peaks.",dir:"Fincher close-ups. Compression of proximity into intensity."},
+  {r:"200mm+",c:"Strong compression. Surveillance. Cosmic scale.",e:"Epic scale. Paranoid thriller. Nothing escapes.",dir:"Kurosawa battles. Altman eavesdropping. Spielberg suspense."}
+];
+
+const APERTURE_STATES=[
+  {ap:"f/0.7-1.0",state:"Only this exists. The world has ceased. Obsession. Death.",notes:"Kubrick Barry Lyndon — NASA f/0.7 — candlelight only."},
+  {ap:"f/1.4",state:"One thing matters. Everything else dissolves. Love. Fixation.",notes:"Razor DOF. 1mm error misses the emotion. The lens of desire."},
+  {ap:"f/1.8-2.0",state:"Intimate but not obsessive. Subject clear, world soft but present.",notes:"Best all-round for intimate drama."},
+  {ap:"f/2.8",state:"Cinema sweet spot. Sharp subject. Separated background.",notes:"Professional storytelling without distortion."},
+  {ap:"f/4.0",state:"The world begins to matter. Environment readable.",notes:"When context is narrative information."},
+  {ap:"f/5.6",state:"Near-equivalence. Subject as one element among many.",notes:"Ensemble scenes. Social scenes."},
+  {ap:"f/8-11",state:"Everything sharp. World as important as the person.",notes:"Epic landscapes. Documentary truth. Fincher deep focus."},
+  {ap:"f/16+",state:"Total depth. No perspective. The indifferent universe.",notes:"Satire. Reality statements."}
+];
+
+const DIRECTOR_DECODER=[
+  {s:"Warm",t:"2700-3200K, CTO gel family. Tungsten or candlelight motivation."},
+  {s:"Cold",t:"5600-8000K, CTB gel family. Daylight or fluorescent motivation."},
+  {s:"Wrong / Off",t:"Mixed color temps, unmatched sources, non-standard angles."},
+  {s:"Violent light",t:"No diffusion. Hard Fresnel. 1:8+ ratio. Sharp shadows."},
+  {s:"Soft / Safe",t:"Large source, Grid Cloth, bounce. 1:2-1:3 ratio."},
+  {s:"Trapped",t:"Tight framing. No headroom. Locked camera. High contrast. The frame is a cell."},
+  {s:"Natural / Real",t:"Practical-motivated sources. Low ratio. Imperfect framing."},
+  {s:"Surveillance",t:"5000-6000K overhead. Flat ratio. Spherical lens. A security system."},
+  {s:"Painted",t:"Single window source. Deep shadow. Portrait focal length. Willis / Rembrandt."},
+  {s:"Cinematic",t:"Every choice has been made deliberately. Not a LUT — intention."},
+  {s:"Glowing",t:"Soft backlight through Grid Cloth. Halation on hair and shoulders."},
+  {s:"Ancient / Period",t:"Single source. Deep shadows. 1800-2200K practical fuel. Barry Lyndon logic."},
+  {s:"Dangerous",t:"Irregular flicker. Extreme ratio. Unexplained source."},
+  {s:"Breathing / Alive",t:"DMX irregular non-repeating flicker cycle. A candle never repeats."},
+  {s:"Indifferent",t:"Bright. Flat. The world unchanged by events inside the scene."},
+  {s:"Vulnerable",t:"Same setup — closer lens. Proximity changes everything."}
+];
+
+const CASE_STUDY_PRINCIPLES=[
+  {title:"COLOR ZONE THEORY",attr:"Roger Deakins — Blade Runner 2049",body:"Divide the film's geography into distinct non-overlapping color zones. The audience maps color to location as powerfully as production design. Warm amber for California, cold blue for the orphanage, pink for Las Vegas ruins. The audience always knows where they are — not by reading the frame but by feeling it."},
+  {title:"AVAILABLE LIGHT ABSOLUTE",attr:"John Alcott — Barry Lyndon (Kubrick)",body:"Any supplementation of authentic period light with invisible artificial sources produces a fraud that is visible to the audience's unconscious. Kubrick acquired the NASA Zeiss Planar f/0.7 — to shoot entirely by candlelight. The result looks like Rembrandt paintings because it was lit the same way."},
+  {title:"CAMERA AS PARTICIPANT",attr:"Emmanuel Lubezki — Children of Men",body:"In extreme situations the camera should have the physical reactions of a human body — it gets tired, recoils, is confused. Too-controlled handheld reads as Steadicam not presence. The car sequence in Children of Men works because the camera is trapped with the characters."},
+  {title:"DURATION AS MEANING",attr:"Kubrick / Coppola / Ozu",body:"A long take is not stylistic — it is a statement about the relationship between audience and event. The held wide in The Shining is unbearable. Cutting away would relieve the tension. Coppola's long takes give actors time to break, swallow grief, decide. The camera's patience is respect for the inner life."},
+  {title:"ASYMMETRIC SCALE",attr:"Robert Elswit — There Will Be Blood (PTA)",body:"Eliminate the middle distance. Oscillate between extreme CU and extreme WS. The comfortable medium shot is the grammar of normalcy — deny it. The cut from Plainview's face at ECU to the oil field at EWS is the visual grammar of his psyche."},
+  {title:"SLOW MOTION AS DESIRE",attr:"Christopher Doyle — In the Mood for Love",body:"Barely perceptible 50-70% speed gives a moment the quality of memory and longing. The slowing is subconscious. The audience feels desire before they understand why."},
+  {title:"THE FORBIDDEN ANGLE",attr:"Compositional Theory",body:"Position the camera where a person would not be allowed. This positions the audience as voyeur — the visual grammar of longing, surveillance, complicity. When Scorsese's narrators look into the camera, the audience becomes co-conspirators."},
+  {title:"RAIN AS SECOND LIGHTING",attr:"Practical Production Technique",body:"Wet surfaces are mirrors. Wet pavement multiplies light sources through reflections — doubles your streetlights, multiplies colors. Garden hose transforms noir. Deakins shot Skyfall's Shanghai sequence using backlit billboards as the only source."},
+  {title:"WITHHOLD WHAT FACES GIVE",attr:"Gordon Willis — The Godfather (Coppola)",body:"Placing eyes in shadow withholds emotional clarity. Willis placed the key so high that Brando's eyes fell into shadow — 'The Prince of Darkness.' The result: the Don is inaccessible. We cannot read him. Power because he cannot be read."},
+  {title:"NATURAL LIGHT DISCIPLINE",attr:"Roger Deakins — No Country for Old Men",body:"The hardest skill is the ability to not light — to determine what is there is sufficient and resist the professional reflex to improve it. The flat Texas light is not corrected. It is the indifferent sky over a moral landscape that has lost its certainty."},
+  {title:"EXPOSE FOR DARK SKIN",attr:"James Laxton — Moonlight (Barry Jenkins)",body:"Set exposure standard from the darkest skin in the scene. Failure to add 2-3 additional stops for dark skin is not an artistic choice — it is a failure of technical commitment. Every tonal decision follows from correctly exposed skin."},
+  {title:"EXPOSE FOR THE SKY",attr:"Roger Deakins — Sicario / No Country",body:"Exposing for the sky says it matters as much as the people under it. In Sicario, the golden-hour sky is the story — the humans are insects in it. The figure becomes silhouette. The landscape becomes character."}
+];
+
+const COMMON_MISTAKES=[
+  "Using blue light for 'sad' — blue is cold and alienated. Sadness is warm and intimate: candlelight not coolness. Coppola lights grief in amber. Kubrick lights alienation in blue. Know the difference.",
+  "Shooting handheld as a default for 'real' — handheld reads as documentary presence not emotional truth. Ozu shot his entire career on a locked tripod and made the most emotionally true films ever made.",
+  "Showing the monster fully in horror — the monster suggested is always more frightening than the monster shown. The shadow. The sound. The cut away. Never the full reveal.",
+  "Overusing the Dutch angle — reserve for genuine psychological crisis at 5-12° only. More reads as campy. Carol Reed used it throughout The Third Man because Vienna's moral world was rubble.",
+  "Adding fill light when the director asks for 'real' or 'documentary' — restraint is harder than invention. Sometimes the room's ambient light is exactly enough.",
+  "Correcting mixed color temperature in domestic or documentary scenes — the mismatch IS the emotional texture. Do not neutralize it.",
+  "Over-relying on depth-of-field blur for background separation — this removes the background rather than placing it at a distance. Use color temperature split, differential exposure, and rim light instead.",
+  "Using a standard candle-flicker DMX preset — presets are rhythmically predictable. A real candle never repeats. Use irregular non-repeating custom curves.",
+  "Shooting a threatening character with warm beautiful light — wrong color temperature is a tool not an error. The villain in sodium vapor amber communicates a corrupted world.",
+  "Broad-lighting at high contrast ratios (1:8+) — the shadow falls on the far cheek where it has no purpose. At high ratios short-lighting is almost always correct.",
+  "Moving the camera in a scene where only the light should change — multiple simultaneous vectors dilute impact. Make one statement at a time.",
+  "Not flagging the backlight — spill forward into the lens reveals the artificial setup.",
+  "Placing the subject dead center as a default — it reads as ID-photo not cinema. Move them. Give them space that means something.",
+  "Shooting log without knowing how to grade — S-Log3 is flat grey and requires color work. If not grading shoot S-Cinetone.",
+  "Forgetting ND filters on the FX30 and FX3 — no built-in ND means you cannot maintain cinematic shutter at wide aperture in daylight. Variable ND is not optional."
+];
+
+
+
+// ═══ TIPS DATA ═══
+
+const TIPS_CATEGORIES=[
+  {id:"shot_sizes",icon:"📐",label:"Shot Sizes & Distance"},
+  {id:"angles",icon:"🎯",label:"Camera Angles & Power"},
+  {id:"composition",icon:"🖼️",label:"Composition Principles"},
+  {id:"lenses",icon:"🔭",label:"Lens Language"},
+  {id:"aperture",icon:"📷",label:"Aperture & Depth"},
+  {id:"lighting_fund",icon:"💡",label:"Lighting Fundamentals"},
+  {id:"portrait",icon:"🎭",label:"Portrait & Face Lighting"},
+  {id:"color",icon:"🎨",label:"Color & Temperature"},
+  {id:"genre",icon:"🎬",label:"Genre Visual Language"},
+  {id:"emotion",icon:"💫",label:"Emotion → Technique"},
+  {id:"depth",icon:"📏",label:"Building Depth"},
+  {id:"movement",icon:"🎥",label:"Camera Movement"},
+  {id:"directors",icon:"🎞️",label:"Director Signatures"},
+  {id:"sony",icon:"📹",label:"Sony Cinema Line"},
+  {id:"mistakes",icon:"⚠️",label:"Common Mistakes"}
+];
+
+const TIPS_DATA={
+  shot_sizes:[
+    {icon:"🌍",title:"Extreme Wide Shot — Insignificance as Theme",body:`<p>Denis Villeneuve has mastered the EWS more than any contemporary director. The pink Joi hologram of <em>Blade Runner 2049</em>, the sandworm of <em>Dune</em>, the alien craft of <em>Arrival</em>. Always the human is small. Always the force confronting them is vast.</p><p>The mistake beginners make: using extreme wides only as functional establishers — to show 'where we are.' The great directors use them as emotional statements. A wide of a character walking through an empty parking lot at night is a sentence about who they are.</p><pre class="tip-code">Use EWS when:
+→ Isolation, loneliness, or insignificance is the story
+→ Opening or closing a sequence with breathing room
+→ Creating awe, dread, or sublime scale
+→ The landscape is the antagonist</pre><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part One: Shot Sizes</p>`},
+    {icon:"⛓️",title:"Wide Shot — The Underused Tool",body:`<p>Stanley Kubrick's masterclass: in <em>The Shining</em>, when Wendy backs up the staircase swinging a baseball bat, Kubrick holds in a wide shot. We see full terror, menacing approach, the geography of the Overlook. A modern director would cut. Kubrick refused. The held wide is unbearable. Cutting would relieve tension.</p><p>The wide shot is the most underused tool in modern cinema. Television aesthetics have trained filmmakers toward faces. When choreographed blocking matters or you want discomfort by refusing to cut — stay wide.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part One: Shot Sizes</p>`},
+    {icon:"👤",title:"Close-Up — Earned Not Defaulted",body:`<p>The close-up has rules of grammar. It should be earned. Constant close-ups lose all power. It often comes at a moment of internal change — realization, decision, emotional break.</p><p>Sergio Leone used extreme close-ups of eyes to violent effect in <em>The Good, the Bad and the Ugly</em>. Scorsese uses close-ups for moral collapse. The De Niro CU in <em>Taxi Driver</em>, intercut with dissolving aspirin, is a portrait of a mind unraveling.</p><pre class="tip-code">Use the CU when:
+→ A character realizes something important
+→ Internal is more important than external action
+→ A line of dialogue should carry the actor's full interpretation
+NOT as default coverage — earn it every time.</pre><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part One: Shot Sizes</p>`},
+    {icon:"🔍",title:"Two-Shot vs. Singles — The Grammar of Connection",body:`<p>When characters are framed together in a two-shot, their relationship is the subject. When in singles, their individual interiority is the subject.</p><p>Watch a great director's scene and notice when they hold a two-shot. It is usually when characters are connecting — emotionally, romantically, or in meaningful conflict. They cut to singles when the characters drift apart in spirit.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part One: Shot Sizes</p>`}
+  ],
+  angles:[
+    {icon:"⬆️",title:"Low Angle — The Grammar of Power",body:`<p>Orson Welles cut into the floors of soundstages on <em>Citizen Kane</em> to shoot extreme low angles and capture both the character and the ceiling. The ceilings of Xanadu pressed down on Kane like the weight of his ego.</p><p>Coppola uses low angles to anoint the Corleones. Vito is shot from below at the wedding — not a man but a king receiving petitioners. The low angle is the visual language of monarchy.</p><pre class="tip-code">Use low angle when:
+→ Character should feel powerful, dangerous, imposing
+→ Delivering a verdict, threat, or command
+→ An irreversible decision is being made
+→ Audience should be in the position of someone smaller</pre><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Two: Camera Angles</p>`},
+    {icon:"⬇️",title:"High Angle — Surveillance and Defeat",body:`<p>Fincher uses high angles to surveil his characters. In <em>Zodiac</em>, <em>The Social Network</em>, <em>Gone Girl</em>, his high angles feel like security cameras. The world is watching. There is no privacy.</p><p>The high angle says: the world presses down on this person. They appear vulnerable, weak, defeated. Use when the space should feel suffocating.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Two: Camera Angles</p>`},
+    {icon:"↗️",title:"Dutch Angle — When the World Is Wrong",body:`<p>Carol Reed's <em>The Third Man</em> uses Dutch angles throughout to convey a postwar Vienna where moral certainty has been blown to rubble. Nolan uses them sparingly but devastatingly — the Joker's interrogation has subtle canting that twists the stomach.</p><pre class="tip-code">Rules for the Dutch angle:
+✓ Use at 5-12° at exact moments of psychological crisis
+✓ Earn it — the world must actually be wrong
+✗ Do NOT use for style alone
+✗ Do NOT use more than a few times per film
+✗ Do NOT use on normal dialogue scenes
+Result of overuse: campy. The impact evaporates.</pre><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Two: Camera Angles</p>`},
+    {icon:"🦅",title:"Overhead — Geometry Over Humanity",body:`<p>The overhead removes humanity in favor of geometry. The subject becomes a graphic element — a figure on a chessboard. Wes Anderson uses overheads as a stylistic signature. Kubrick used them for cosmic perspective — the corpses in <em>The Shining</em> seen from above, the chessboard geometry of Vietnam in <em>Full Metal Jacket</em>.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Two: Camera Angles</p>`},
+    {icon:"👁️",title:"POV Shot — The Grammar of Subjectivity",body:`<p>A POV places the camera in a character's eyes. It is one of the most powerful tools for subjectivity and one of the trickiest. A successful POV is usually short.</p><p>The reverse — character looks directly into camera — breaks the fourth wall and implicates the audience. Scorsese's narrators (Henry Hill, Jordan Belfort) address us directly. We become co-conspirators. Direct address creates complicity.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Two: Camera Angles</p>`}
+  ],
+  composition:[
+    {icon:"⚖️",title:"Rule of Thirds — The Baseline",body:`<p>Divide the frame into nine equal rectangles. Place important elements along the lines or at intersections. Eyes should sit at the upper-third line in most character shots. Centered eye placement creates portrait-flat, ID-photo quality.</p><p>Move eyes toward the bottom third only when the space above is the dominant narrative element — the sky pressing down, the world overwhelming the person.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Three: Composition</p>`},
+    {icon:"👃",title:"Nose Room — The Emotional Spectrum",body:`<pre class="tip-code">Generous nose room → open future, freedom, possibility
+Standard nose room → neutral balance
+Minimal nose room  → trapped, pressured, blocked
+Zero nose room     → extreme visual pressure — the wall is right there
+Reversed nose room → looking backward at the past, psychologically unstable</pre><p>A character near the edge they face is blocked. A character near the edge behind them is being propelled forward.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Eight: Vocabulary</p>`},
+    {icon:"⚖️",title:"Rule of Thirds — The Baseline",body:`<p>Divide the frame into nine equal rectangles with two horizontal and two vertical lines. Place important elements along these lines or at their intersections. Eyes sit at the upper-third line in most character shots — not centered. Centered eye placement = passport-photo, not cinema.</p><p>Move eyes toward the bottom third only when the space above is the dominant narrative element — the sky pressing down, the world overwhelming the person. The <strong>rule of thirds is not a grid; it is a grammar of where importance lives in the frame</strong>.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Three: Composition</p>`},
+    {icon:"⬛",title:"Negative Space — The Active Void",body:`<p>Negative space is not empty — it is one of the most powerful compositional tools. Dark negative space contains concealed things. Large dark areas create the sustained sense that something is present but invisible — the fundamental visual mechanism of horror.</p><p>The most powerful form: <strong>dynamic negative space</strong> — where something is expected but absent. An empty chair. A doorway through which someone has just left. The audience completes the image and feels the loss.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Three: Composition</p>`},
+    {icon:"🖼️",title:"Frame Within Frame",body:`<p>Using architectural elements to create a secondary frame creates depth and psychologically traps or presents the subject.</p><pre class="tip-code">Doorway → subject in transition, between states of being
+Window  → observed from outside, or looking out
+Mirror  → self-observation, identity, duality
+Arch    → subject small within history or institution</pre><p>The inner frame should be in foreground, slightly out of focus. Subject sharp in middle distance. The layering is the depth.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Eight: Vocabulary</p>`}
+  ],
+  lenses:[
+    {icon:"🔭",title:"Focal Length is Emotional Language",body:`<p>The lens is an author. To choose a lens is to choose a voice.</p><table class="ref-table"><tr><th>Range</th><th>Character</th><th>Best For</th><th>Directors</th></tr>${LENS_PSYCHOLOGY.map(l=>`<tr><td style="font-weight:700;color:var(--gold)">${l.r}</td><td>${l.c}</td><td>${l.e}</td><td style="color:var(--muted)">${l.dir}</td></tr>`).join('')}</table><p class="tips-source">Source: Vol. 3 — The Glass, Parts 2-10</p>`},
+    {icon:"📐",title:"Crop Factor — The Math You Must Know (FX30)",body:`<p>Focal length numbers behave differently based on sensor size. The FX30's APS-C/Super 35 sensor has a 1.5× crop factor.</p><pre class="tip-code">FX30 (APS-C / Super 35) — Crop factor: 1.5×
+Sigma 16mm   → ≈24mm effective (wide, not ultra-wide)
+Sigma 30mm   → ≈45mm effective (nearly normal)
+Sigma 56mm   → ≈84mm effective (portrait telephoto)
+Tamron 17-70 → ≈25-105mm effective
+
+4K/120p slow-mo adds 1.6× additional crop.
+Need a wide slow-mo shot? Bring a very wide lens.
+
+FX3 / FX6 (Full Frame) — No crop, 1.0×
+A 35mm lens IS a 35mm lens. No calculation required.</pre><p class="tips-source">Source: Vol. 3 — The Glass / Vol. 6 — Sony Cinema Line</p>`},
+    {icon:"✨",title:"Vintage Glass — Character Over Precision",body:`<p>Modern lenses are clinically 'perfect.' Vintage lenses have imperfections that serve the story: lower contrast, subtle warm color shifts, soft bokeh, beautiful organic flares.</p><p><strong>Canon FD primes</strong> (24/35/50/85/135mm set under $500) adapted to E-mount are the best-value path to cinematic character. The optical character is identical to what was used in 1980s cinema.</p><p><strong>Helios 44:</strong> Famous for 'swirly bokeh' — the out-of-focus background rotates. Powerful for dreamlike and desire sequences.</p><p class="tips-source">Source: Vol. 3 — The Glass, Part Nine: Vintage vs. Modern</p>`},
+    {icon:"🎭",title:"Anamorphic — The Language of Cinema",body:`<pre class="tip-code">Anamorphic signature elements:
+• Oval/elliptical bokeh — highlights become vertical ovals
+• Horizontal blue lens flares from bright sources
+• 2.39:1 widescreen aspect ratio
+• Unique optical character and gentle distortion
+
+Reserve the horizontal flare for moments of revelation,
+hope, love, or transcendence. One or two flares per film
+is powerful. Twenty is decoration.</pre><p>Budget option: Sirui anamorphic adapters produce anamorphic bokeh and flares on spherical lenses at a fraction of the cost.</p><p class="tips-source">Source: Vol. 3 — The Glass, Part Five: Specialty Lenses</p>`},
+    {icon:"🎯",title:"Rack Focus — The Cut Without Cutting",body:`<p>Shifting focus during a shot from one subject at one depth to another at a different depth. The audience's eye follows the focus, and the focus carries narrative meaning.</p><pre class="tip-code">What rack focus communicates:
+• Reveal — an unseen presence behind the original subject
+• Connection — two characters linked spatially and emotionally  
+• Suspense — drawing attention to a previously unseen element
+• Editorial — a kind of cut without actually cutting
+
+When to rack:
+• Arriving character steps into the background plane
+• Subject speaks something that makes another character matter
+• A previously unimportant object becomes important
+• The scene's emotional center shifts between two people
+
+FX30 / FX3 tip: tap the screen during recording to shift AF
+target. Modern mirrorless AF has made rack focus more accessible
+but cinema racks are usually manually pulled with a focus puller
+for maximum precision of timing and endpoint.</pre><p class="tips-source">Source: Vol. 3 — The Glass, Part Fifteen</p>`},
+    {icon:"🔀",title:"The Dolly Zoom — When Reality Shifts",body:`<p>Simultaneously dolly the camera and zoom in the opposite direction. The subject stays the same size while the background stretches around them. The world changes while the person stays still.</p><p>Hitchcock's <em>Vertigo</em>. Spielberg's <em>Jaws</em>. Scorsese's <em>Goodfellas</em>. Each time: something has fundamentally changed inside the character, and the world shifts to express it. Must be subtle — too dramatic and it announces itself as a trick.</p><p class="tips-source">Source: Vol. 3 — The Glass, Part Fifteen: Zoom Techniques</p>`}
+  ],
+  aperture:[
+    {icon:"📷",title:"Aperture as Emotional State",body:`<p>The aperture is a statement about what the world means to the character.</p><table class="ref-table"><tr><th>Aperture</th><th>Emotional State</th><th>Notes</th></tr>${APERTURE_STATES.map(a=>`<tr><td style="font-weight:700;color:var(--gold)">${a.ap}</td><td>${a.state.split('.')[0]}</td><td style="color:var(--muted)">${a.notes}</td></tr>`).join('')}</table><p class="tips-source">Source: Vol. 3 — The Glass, Parts 6-7</p>`},
+    {icon:"🌟",title:"Shallow DOF — The Beautiful Trap",body:`<p>Shallow depth of field is one of the most identifiable looks of modern cinema — and one of the most overused. Over-relying on DOF blur for background separation removes the background rather than distancing it. It creates flatness not depth.</p><p>A film shot entirely at f/1.4 often feels monotonous. Use DOF as one tool among many: color temperature split, differential exposure, and rim light all create depth without erasing the background.</p><p class="tips-source">Source: Vol. 3 — The Glass, Part Six: Depth of Field</p>`},
+    {icon:"🏔️",title:"Deep Focus — Everything Matters",body:`<p>Welles used deep-focus on <em>Citizen Kane</em> — the room tells the story, not just the face. Fincher often uses deep depth of field for his surveillance aesthetic — everything visible to the watching eye.</p><p>Deep focus is the language of information, objectivity, documentary truth. Multiple actions can occur at multiple depths simultaneously. It has an old-fashioned 'movie' quality that can feel deliberate and powerful.</p><p class="tips-source">Source: Vol. 3 — The Glass, Part Six</p>`}
+  ],
+  lighting_fund:[
+    {icon:"💡",title:"Three-Point System — Foundation Before Departure",body:`<p>Three-point lighting is the foundational system of narrative cinema. Over a century old. Master it before you depart from it.</p><pre class="tip-code">KEY LIGHT   — Dominant source. Direction, intensity, mood. Where shadows fall.
+FILL LIGHT  — Lifts shadows. Controls contrast ratio. The mood dial.
+BACK/RIM    — Separates subject from background. Adds production value.
+
+Ratios and their meanings:
+1:2  → Soft, warm, accessible (romance, comedy)
+1:3  → Natural, dimensional (drama standard)
+1:4  → Dramatic (thriller, serious drama)
+1:8  → High drama, hard noir
+No fill → Horror — the shadow IS the storytelling</pre><p>Roger Deakins: "I just try to make it look like there's a reason for the light to be where it is." Motivated lighting is the modern standard.</p><p class="tips-source">Source: Vol. 2 — Light & Shadow, Parts Two-Three</p>`},
+    {icon:"☀️",title:"Hard vs Soft — The Primary Quality Choice",body:`<p>Quality of light determines mood more than direction. <strong>The governing rule:</strong> The larger the source relative to the subject, the softer the light. The sun is enormous but tiny relative to its distance — a hard source. A cloud makes the entire sky a softbox.</p><pre class="tip-code">Hard light: drama, confrontation, heat, authority, crime, noon
+Soft light: romance, memory, nostalgia, domestic intimacy
+
+Making any light soft — budget approach:
+• Move it closer (larger apparent source)
+• Add diffusion material (white shower curtain, bedsheet)
+• Bounce off a large white wall
+
+The modification matters more than the fixture.</pre><p class="tips-source">Source: Vol. 2 — Light & Shadow, Part Three</p>`},
+    {icon:"🌡️",title:"Color Temperature as Emotional Instrument",body:`<pre class="tip-code">1800-2200K → Candlelight — primal, intimate, ancient, dangerous
+2700K      → Incandescent — domestic warmth, nostalgia, home
+3200K      → Tungsten studio — classic Hollywood warmth
+4000-4500K → Transitional liminal — offices, in-between states
+5600K      → Daylight — truth, the public world
+6500K      → Overcast — cool, removed, melancholy
+8000K+     → Deep shade — alienation, cold, absence
+
+GENRE CONVENTIONS:
+Crime:      amber, sodium-vapor orange
+Sci-fi:     blue, teal, cyan + color accents
+Horror:     green, deep shadow
+Romance:    warm gold, soft pink
+War:        bleached blue or sepia
+Period:     warm tungsten, amber</pre><p class="tips-source">Source: Vol. 2 — Light & Shadow, Parts Five-Six</p>`},
+    {icon:"⚫",title:"Negative Fill — The Underrated Tool",body:`<p>Place black material near a subject to absorb ambient light, deepening shadows without adding any light source. A black card or foam core on the shadow side.</p><p>Soft key fills the shadow side with ambient light — leaving the face flat. A piece of black foam core on the shadow side, just out of frame, deepens the shadows. This is how cinematographers achieve chiaroscuro without expensive equipment. This explains the Willis/Coppola <em>Godfather</em> look: deep shadows from refusing to fill, not from enormous fixtures.</p><p class="tips-source">Source: Vol. 2 — Light & Shadow, Part Four</p>`},
+    {icon:"📐",title:"Inverse Square Law — The Most Important Physics",body:`<p>Light intensity decreases with the <strong>square of the distance</strong> from the source. Double the distance = one-quarter the intensity. Triple the distance = one-ninth the intensity.</p><pre class="tip-code">Practical consequences:
+• Small movements of a close light have LARGE effect on the face
+• Small movements of a far light have SMALL effect
+• The closer the light, the faster it falls off across the subject
+  → dramatic modeling: near side much brighter than far side
+  → the shadow side of the face is controlled by light distance, not power
+
+This principle, understood deeply, improves your lighting more
+than buying any equipment. It costs nothing to know it.</pre><p class="tips-source">Source: Vol. 2 — Light & Shadow, Part One: The Physics of Light</p>`},
+    {icon:"🌆",title:"Background Light — The Fourth Point",body:`<p>The background should never be an afterthought. It needs at least some light — a soft pool, a streak, a slash on the wall — to create depth and prevent a flat darkness or flat brightness behind your subject.</p><pre class="tip-code">Background light options:
+• Soft pool behind subject — depth and warmth
+• Hard slash / streak on wall — graphic drama
+• Practical light in frame (lamp, screen, window) — motivation and depth
+• Near-zero background — subject emerges from darkness (noir, horror)
+• Blown-out background (window) — liberation or entrapment
+
+The background at a different color temperature to the key light
+creates depth through color contrast alone — even when tonal values
+are similar. This is the cheapest depth tool available.</pre><p class="tips-source">Source: Vol. 2 — Light & Shadow, Parts Two & Six</p>`},
+    {icon:"🚗",title:"Car Scene Lighting",body:`<p>A particularly tricky scene. The car is a small enclosed space. Light hits from above and bounces around inside. The driver's face needs to be visible but must look as if the car interior is the only source.</p><pre class="tip-code">Budget approach (FX30 / FX3):
+• Mount small LEDs inside car — low on dashboard or behind visor
+  aimed at actors' faces. These provide the actual fill.
+• Day shooting: position the car so sun creates flattering side light
+  through the windshield.
+• Night shooting: use streetlights and passing headlights as 
+  motivation, augmented by your interior LEDs.
+• FX3 advantage: ISO 12,800 base means ambient streetlight and
+  dashboard glow may be enough without supplementing at all.
+• Gel interior LEDs to match the motivated source temperature.
+  Sodium vapor night = amber. Daylight pass = 5600K.</pre><p class="tips-source">Source: Vol. 2 — Light & Shadow, Part Six</p>`},
+    {icon:"🌧️",title:"Budget Lighting Techniques",body:`<pre class="tip-code">Window + diffusion gel (or shower curtain):
+  The cheapest beautiful key light in existence.
+  Pairs with foam core fill. Magazine-quality portrait for under $20.
+
+Wet pavement for night exteriors:
+  Garden hose transforms any night scene.
+  Wet surfaces double your streetlights through reflection.
+  Deakins shot Skyfall's Shanghai sequence using only backlit billboards.
+
+Bounce card (white foam core, $5):
+  Bounces key back into shadow side as fill.
+  Eliminates fill light entirely.
+
+Color gels (CTO, CTB, $5-15 per sheet):
+  CTO: warms daylight to tungsten
+  CTB: cools tungsten to daylight
+  Deep gels: moonlight, neon, artistic color</pre><p class="tips-source">Source: Vol. 2 — Light & Shadow, Parts Six-Eight</p>`}
+  ],
+  portrait:[
+    {icon:"🎭",title:"Portrait Lighting — Complete Reference",body:`<p>Before anything, decide which side of the face to illuminate.</p><table class="ref-table"><tr><th>Type</th><th>Key Position</th><th>Emotional Read</th><th>Use For</th></tr>${Object.entries(PORTRAIT_LIGHTING).map(([k,v])=>`<tr><td style="font-weight:700;color:var(--gold);text-transform:capitalize">${k.replace('_',' ')}</td><td>${v.d}</td><td>${v.f.split('.')[0]}</td><td style="color:var(--muted)">${v.u}</td></tr>`).join('')}</table><p style="font-size:11px;color:#b0a898;margin-top:8px"><strong>Critical rule:</strong> Never use broad-lighting at high contrast ratios (1:8+). Shadow falls on the far cheek where it has no purpose. At high ratios, short-lighting is almost always correct.</p><p class="tips-source">Source: Vol. 2 lighting principles + original knowledge base</p>`},
+    {icon:"👁️",title:"The Catchlight — Window to the Soul",body:`<pre class="tip-code">Position in the iris:
+• 10-2 o'clock (upper half) → Ideal. Mimics natural skylight.
+• 3 or 9 o'clock            → Eye-level key (less ideal)
+• Lower half                → Horror catchlight — reversed, inhuman
+
+Size reveals emotion:
+• Large (20%+ of iris) → Alive, emotional, connected
+• Small (< 5% of iris) → Intense, focused, dangerous, cold
+• None                 → Dead, absent, dissociative — horror</pre><p>Gordon Willis deliberately removed catchlights from Brando's eyes in <em>The Godfather</em> by placing the key so high the eyes fell into shadow. The Don is unknowable. Withholding the catchlight withholds the soul.</p><p class="tips-source">Source: Original knowledge base</p>`},
+    {icon:"🔺",title:"The Rembrandt Triangle — Three Requirements",body:`<pre class="tip-code">1. Cheekbone shadow — key above eyeline casts shadow DOWNWARD
+2. Nose shadow — key from far side casts nose shadow TOWARD near cheek
+3. Near-cheekbone catch — small triangle of light below cheekbone shadow
+
+The triangle must:
+• NOT touch the near eye (too flat — reduce vertical angle)
+• NOT merge with shadow (too dark — bring key forward)
+• Be approximately the size of the nose
+
+High cheekbones: forms naturally
+Flat faces: move key slightly toward camera</pre><p class="tips-source">Source: Original knowledge base</p>`}
+  ],
+  color:[
+    {icon:"🎨",title:"Color as Narrative — Five Principles",body:`<p><strong>1. Color Zone Theory (Deakins / Blade Runner 2049):</strong> Divide the film's geography into distinct non-overlapping color zones before shooting. The audience maps color to location as powerfully as production design.</p><p><strong>2. Monochromatic Commitment:</strong> When an extreme environmental color condition exists, commit completely. Half-committing reads as error.</p><p><strong>3. Color as Psychological Geography (Storaro / Apocalypse Now):</strong> The Kurtz compound is deep amber and orange — fire, hell, madness. Warm to cool to dark mirrors the moral journey.</p><p><strong>4. Hue-Specific Manipulation:</strong> Don't adjust global saturation — identify which hue families carry the emotional content. Global adjustment is blunt; hue-specific manipulation targets emotional frequencies.</p><p><strong>5. Restraint Amplifies Accent (Villeneuve):</strong> Muted natural tones make the isolated saturated accent sing. Limit your palette and your accent colors become powerful.</p><p class="tips-source">Source: Vol. 2 — Light & Shadow, Part Five + Director Signatures</p>`},
+    {icon:"🌈",title:"Eight Methods of Background Separation",body:`<pre class="tip-code">1. Differential Exposure — background 1-2 stops below subject
+2. Color Temperature Split — warm subject / cool background (or reverse)
+   Creates depth even when tonal values are identical
+3. Depth of Field — wide aperture blurs background
+   (removes background rather than distances it — use with care)
+4. Negative Space — position camera so clean area is behind subject
+5. Accent Light — hard Fresnel creating graphic pool on background
+6. Practical Lights — lamps, screens creating bright interest
+7. Atmospheric Haze — aerial perspective effect
+8. Rim / Back Light — specular edge preventing subject-background merge
+
+Most important: color temperature split creates depth even
+when tonal levels are identical. A warm subject against a cool
+background reads as spatially separate from color alone.</pre><p class="tips-source">Source: Original knowledge base</p>`}
+  ],
+  genre:[
+    {icon:"🎬",title:"Genre Visual Philosophy Reference",body:`<p>Each genre is a contract with the audience's nervous system.</p><div style="display:flex;flex-direction:column;gap:10px">${Object.entries(GENRE_SPECS).map(([g,s])=>`<div style="background:rgba(255,255,255,.02);border-radius:8px;padding:12px;border:1px solid var(--bd)"><div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px">${g}</div><div style="font-size:11px;color:#b0a898;line-height:1.6">${Object.entries(s).filter(([k])=>!['sub','approach'].includes(k)).slice(0,7).map(([k,v])=>`<span style="color:var(--muted)">${k.replace(/_/g,' ')}:</span> ${v}<br>`).join('')}${s.sub?`<span style="color:var(--muted)">sub-genres:</span> ${s.sub}`:''}</div></div>`).join('')}</div><p class="tips-source">Source: Original knowledge base + Vol. 1 & 2 genre principles</p>`}
+  ],
+  emotion:[
+    {icon:"💫",title:"Director Language → Technical Translation",body:`<p>Directors communicate in emotional language. Translate every adjective into physical specifications.</p><table class="ref-table"><tr><th>Director Says</th><th>Technical Translation</th></tr>${DIRECTOR_DECODER.map(d=>`<tr><td style="font-weight:700;color:var(--gold)">${d.s}</td><td>${d.t}</td></tr>`).join('')}</table><p class="tips-source">Source: Original knowledge base</p>`},
+    {icon:"📊",title:"Emotion → Camera & Light Specification",body:`<p>Every emotional state translates to precise technical choices.</p><div style="overflow-x:auto"><table class="ref-table"><tr><th>Emotion</th><th>Focal Length</th><th>Aperture</th><th>Light Direction</th><th>Temp</th><th>Ratio</th><th>Movement</th></tr>${EMOTION_MAP.map(e=>`<tr><td style="font-weight:700;color:var(--gold);white-space:nowrap">${e.e}</td><td>${e.fl}</td><td>${e.ap}</td><td>${e.ld}</td><td>${e.kT}</td><td>${e.ratio}</td><td>${e.mov}</td></tr>`).join('')}</table></div><p class="tips-source">Source: Original knowledge base</p>`},
+    {icon:"⚠️",title:"The Most Dangerous Misinterpretations",body:`<pre class="tip-code">Director says "dark"      → WRONG: just underexpose
+                            RIGHT: design WHERE shadows fall, then reduce light
+
+Director says "sad"       → WRONG: blue light (that is cold and alienated)
+                            RIGHT: warm intimate light — sadness is candlelight
+
+Director says "cinematic" → WRONG: teal-and-orange LUT
+                            RIGHT: every choice has been made deliberately
+
+Director says "real"      → WRONG: immediately go handheld
+                            RIGHT: emotional truth can be on sticks, slider, or crane
+
+Director says "gritty"    → WRONG: desaturate and add grain
+                            RIGHT: real locations, motivated light, physical imperfection first
+
+Director says "natural"   → WRONG: add fill to open up shadows
+                            RIGHT: restraint — the room's available light may be enough</pre><p class="tips-source">Source: Original knowledge base + Vol. 2 practical workflow</p>`}
+  ],
+  depth:[
+    {icon:"📏",title:"The Five Planes of Depth",body:`<p>Great composition has multiple planes, each contributing information.</p><table class="ref-table"><tr><th>Plane</th><th>Target Exposure</th><th>Focus</th><th>Purpose</th></tr><tr><td>Near Foreground</td><td>2+ stops below subject</td><td>Completely OOF</td><td>Physical presence — viewer inside the space</td></tr><tr><td>Foreground</td><td>1-2 stops below</td><td>Slightly soft</td><td>Depth anchor — occlusion cue</td></tr><tr><td>Subject</td><td>Reference / 70-75% waveform</td><td>Sharp</td><td>Primary narrative information</td></tr><tr><td>Background</td><td>1-2 stops below / 35-40%</td><td>DOF dependent</td><td>Independent narrative — different color temp from subject</td></tr><tr><td>Deep Background</td><td>90-100% (window) or silhouette</td><td>DOF</td><td>Exterior liberation or entrapment</td></tr></table><p style="margin-top:8px;font-size:11px;color:#b0a898"><strong>The most common depth failure:</strong> placing foreground, subject, and background at the same brightness. The planes merge visually even when physically distinct. Differential exposure is mandatory.</p><p class="tips-source">Source: Original knowledge base</p>`},
+    {icon:"🌫️",title:"Haze and Aerial Perspective",body:`<p>Light atmospheric haze creates aerial perspective — mimicking how real atmosphere affects objects at different distances. Objects farther away appear lighter, less saturated, slightly cooler.</p><p>Haze also makes light visible — shafts become physical, beams have weight. Roger Deakins: "The light becomes something you can see moving through the space."</p><p><strong>Critical warning:</strong> Start at the absolute lowest setting. Haze accumulates unevenly — a set can go from atmospheric to fog machine in minutes.</p><p class="tips-source">Source: Original knowledge base</p>`}
+  ],
+  movement:[
+    {icon:"🎥",title:"Camera Movement as Narrative Statement",body:`<p>Every camera movement is a statement about the relationship between viewer and subject.</p><pre class="tip-code">STATIC / LOCKED
+"I trust what is in this frame. I refuse to relieve the tension."
+→ Kubrick. Ozu. The held wide in The Shining.
+
+SLOW PUSH-IN (Creep)
+"I am drawn toward this — I cannot resist approaching."
+→ Fincher's imperceptible push. Dread and inevitability.
+
+DOLLY OUT
+"I am pulling back to show you how small this is."
+→ Context. Abstraction. The world revealed.
+
+HANDHELD
+"I am here. This is happening to me too."
+→ Documentary presence. Children of Men — trapped.
+
+STEADICAM GLIDE
+"I am moving with this person through their world."
+→ Scorsese. The Copa entry. Accompaniment not observation.
+
+DOLLY ZOOM
+"Everything the character knew has changed."
+→ Vertigo. Jaws. Goodfellas. The world shifts while person stays.</pre><p class="tips-source">Source: Vol. 1 — The Director's Eye, Parts Five-Six</p>`},
+    {icon:"⛔",title:"When NOT to Move the Camera",body:`<p>Yasujiro Ozu locked off his camera at tatami-mat height for his entire career. In a media landscape addicted to motion, the locked-off shot is a radical act.</p><pre class="tip-code">The rule: Never add camera movement without a reason.
+Ask: What does movement add that stillness doesn't?
+If you cannot answer — don't move.
+
+Static is NOT boring. Static is:
+• Observation (Ozu — I am not intervening in this life)
+• Pressure (horror — the frame will not save you)
+• Respect (Coppola — the actor is allowed to inhabit the moment)
+• Surveillance (Fincher — the world is watched)</pre><p class="tips-source">Source: Vol. 1 — The Director's Eye, Parts Six-Seven</p>`},
+    {icon:"⚡",title:"Scorsese's Kinetic Language",body:`<p>Scorsese's camera rarely stays still. Tracking shots, push-ins, freeze frames, dolly zooms, Steadicam glides, whip pans — his camera is alive, restless, always finding new angles. This kineticism mirrors the energy of his characters.</p><p>He uses music not as accompaniment but as architecture. Sequences are cut to song lyrics, to musical phrasing. The 'Layla' coda in <em>Goodfellas</em> uses Eric Clapton's piano outro to underscore a montage of corpses. The music is structure not commentary.</p><p>He uses freeze frames to elevate moments to mythic significance. Direct address — characters speaking to camera — creates complicity. The viewer becomes co-conspirator.</p><p class="tips-source">Source: Vol. 1 — The Director's Eye, Part Six</p>`}
+  ],
+  directors:[
+    {icon:"🎞️",title:"Seven Director Visual Signatures",body:`<div style="display:flex;flex-direction:column;gap:10px">${Object.entries(DIRECTOR_SIGNATURES).map(([name,s])=>`<div style="background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:var(--radius);padding:12px"><div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px">${name}</div><div style="font-size:11px;color:#b0a898;line-height:1.6"><span style="color:var(--muted)">Lens:</span> ${s.lens}<br><span style="color:var(--muted)">Movement:</span> ${s.movement}<br><span style="color:var(--muted)">Light:</span> ${s.light}<br><span style="color:var(--muted)">Color:</span> ${s.color}<br><span style="color:var(--muted)">Principle:</span> ${s.principle}</div></div>`).join('')}</div><p class="tips-source">Source: Vol. 1 Parts Five-Six, Vol. 2 Part Eight, Vol. 6 Part Fourteen</p>`},
+    {icon:"📖",title:"Story Structure — Visual Language Serves the Beat",body:`<p>The camera serves the story. Every shot exists at a specific structural position. Understanding where you are in the narrative tells you how the camera should behave.</p><pre class="tip-code">THREE-ACT STRUCTURE — Camera Behavior by Position:
+Act One (first 25%):
+  → Establishing wide shots. Environment as character.
+  → Neutral angles. The world looks like the world.
+  → The camera observes before it judges.
+
+Inciting Incident:
+  → First deviation from neutral. A push-in. A rack focus.
+  → The moment the camera begins to take a position.
+
+Act Two (middle 50%):
+  → Shots tighten as stakes rise. Wide → medium → close.
+  → Obstacles: harder light, tighter framing, less headroom.
+  → Midpoint: a visual reset — new color temperature, new coverage.
+
+All Is Lost (late Act Two):
+  → The camera's lowest, most vulnerable position.
+  → Highest angle looking down. Maximum headroom above.
+  → The world presses down on the character.
+
+Climax:
+  → The most extreme framing of the entire film.
+  → Whatever the visual language of the film is — this is its apex.
+
+SAVE THE CAT structural beats (Blake Snyder):
+  Opening Image → Set piece: visual thesis of the film's world
+  Theme Stated (page 5) → A character voices the question the film asks
+  Catalyst / Inciting Incident → The camera begins to move with purpose
+  All Is Lost → The lowest angle, tightest frame, harshest light
+  Final Image → Mirror of Opening Image — but everything has changed
+
+SAVE THE CAT — 15 Beats (Blake Snyder):
+  1.  Opening Image   → visual thesis: the world before change
+  2.  Theme Stated    → a character voices the film's central question
+  3.  Setup           → protagonist's 'before' world established
+  4.  Catalyst        → the event that disrupts the status quo
+  5.  Debate          → protagonist resists the call
+  6.  Break Into Two  → protagonist commits — point of no return
+  7.  B Story         → secondary character carries the theme
+  8.  Fun and Games   → the promise of the premise delivered
+  9.  Midpoint        → false victory or false defeat — stakes double
+  10. Bad Guys Close  → complications and reversals escalate
+  11. All Is Lost     → darkest hour — the flaw fully exposed
+  12. Dark Night      → the character before the final push
+  13. Break Into Three→ the solution found — protagonist changed
+  14. Finale          → climax — the central flaw finally overcome
+  15. Final Image     → mirror of #1 — but everything has changed</pre><p class="tips-source">Source: Vol. 4 — The Blueprint, Parts Two-Three</p>`},
+    {icon:"🗣️",title:"Subtext — What the Camera Shows That Dialogue Can't",body:`<p>Ernest Hemingway's Iceberg Principle applied to cinema: the lines on the page (and the dialogue in the scene) are one-eighth of the iceberg. The seven-eighths beneath the surface — the history, the unspoken feelings, the things characters cannot say — give the visible portion its weight.</p><pre class="tip-code">How the camera communicates subtext:
+• Show the truth BEFORE the scene begins — the audience reads
+  every line through that lens. The polite goodbye becomes heartbreaking.
+• Let action contradict speech — character says "I trust you" while 
+  locking the door. The contradiction IS the truth.
+• Use what is NOT said — the question that goes unasked.
+  The topic everyone conspicuously avoids.
+• Let the audience see through the character — they believe what
+  they're saying, but we can see they're wrong.
+
+ON-THE-NOSE PROBLEM:
+Characters who say exactly what they mean feel false because
+real people almost never do. When characters voice their inner
+states directly — that is on-the-nose dialogue. The camera can
+fix it: show us what they feel while they say something else.</pre><p class="tips-source">Source: Vol. 5 — The Voice, Parts One-Two</p>`},
+    {icon:"📽️",title:"12 Universal Principles from Master Cinematographers",body:`<div style="display:flex;flex-direction:column;gap:9px">${CASE_STUDY_PRINCIPLES.map((p,i)=>`<div style="background:rgba(255,255,255,.02);border-radius:var(--radius-sm);padding:11px;border:1px solid var(--bd)"><div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:4px">${i+1}. ${p.title} <span style="font-weight:400;color:var(--muted);font-size:10px">— ${p.attr}</span></div><div style="font-size:11px;color:#b0a898;line-height:1.6">${p.body}</div></div>`).join('')}</div><p class="tips-source">Source: All 6 volumes — case study chapters</p>`}
+  ],
+  sony:[
+    {icon:"📹",title:"FX30 — The Accessible Cinema Camera",body:`<p>The FX30 is the single best value in cinema cameras for most independent filmmakers. APS-C/Super 35 — the same format that shot the majority of professional film and television for decades.</p><table class="ref-table"><tr><th>Setting</th><th>Value</th><th>Why</th></tr><tr><td>Frame Rate</td><td>23.98/24fps</td><td>Cinematic standard — the association with film is inescapable</td></tr><tr><td>Shutter</td><td>1/48 or 1/50</td><td>180° rule — natural motion blur audiences read as cinema</td></tr><tr><td>Profile</td><td>S-Log3</td><td>14+ stops dynamic range — grade in post for maximum control</td></tr><tr><td>Profile Alt</td><td>S-Cinetone</td><td>Beautiful immediately — use if not color grading</td></tr><tr><td>Monitoring</td><td>Load LUT</td><td>Judge the image on set while recording log</td></tr><tr><td>Zebras</td><td>~70 for skin</td><td>Correct skin exposure is the foundation of every grade</td></tr></table><pre class="tip-code">Crop math (always calculate before the shoot):
+Sigma 16mm   → ≈24mm effective
+Sigma 30mm   → ≈45mm effective
+Sigma 56mm   → ≈84mm effective
+Tamron 17-70 → ≈25-105mm effective
+4K/120p slow-mo: add 1.6× additional crop on top.</pre><p class="tips-source">Source: Vol. 6 — Sony Cinema Line, Parts Two-Ten</p>`},
+    {icon:"🌙",title:"FX3 — Full-Frame Low-Light Superpower",body:`<p>The FX3 shares the FX30's body but has a full-frame sensor with dual base ISO at 800 and <strong>12,800</strong>. At the high base, it produces astonishingly clean images where other cameras drown in noise.</p><pre class="tip-code">FX3 advantages over FX30:
+• ISO 12,800 base — extraordinary low light
+• No crop at 4K/120p (only ≈10% vs FX30's 1.6×)
+• Shallower depth of field at equivalent framing
+• Full-frame — no focal length math required
+• Built-in active cooling fan for long takes
+
+FX30 advantages over FX3:
+• Lower price — best value in Cinema Line
+• 26MP sensor for stills work
+• Slightly lighter body for small gimbals</pre><p>Night exteriors with practicals only. Available light documentary. Candle-lit scenes. These are the FX3's domain.</p><p class="tips-source">Source: Vol. 6 — Sony Cinema Line, Parts Three-Five</p>`},
+    {icon:"🎬",title:"Emulating the Masters with Cinema Line",body:`<pre class="tip-code">DEAKINS / VILLENEUVE look:
+Wide (24-35mm FF equivalent), human small in frame,
+S-Log3 → muted palette with one saturated accent color.
+FX3 full-frame helps with immersive wides.
+
+FINCHER look:
+f/4-5.6 for legible depth, locked tripod, imperceptible push-in.
+Grade toward muted greens and browns, deep shadows.
+Precision is achievable with discipline, not money.
+
+KUBRICK look:
+Wide lens, symmetrical vanishing point dead center.
+Hold shots longer than feels comfortable.
+FX3 at ISO 12,800 base for Barry Lyndon candlelight mode.
+
+COPPOLA / WILLIS look:
+Single dominant source direction. Negative fill — let shadows go deep.
+Grade toward warm amber. Cinema Line dynamic range holds detail
+in bright side while shadows breathe into darkness.
+
+SCORSESE look:
+Camera stabilization + gimbal for gliding tracks.
+Moderate focal lengths. Embrace movement. Cut to music in edit.</pre><p class="tips-source">Source: Vol. 6 — Sony Cinema Line, Part Fourteen</p>`},
+    {icon:"🎤",title:"Audio & Accessories — Priority Order",body:`<p>The camera body is the beginning, not the end of a working setup. Priority order for spending after the body:</p><pre class="tip-code">PRIORITY 1: Variable ND Filter
+  FX30 and FX3 have NO built-in ND. In daylight you cannot
+  maintain cinematic shutter and wide aperture without it.
+  You will be forced to stop down (losing shallow DOF) or raise
+  shutter (losing cinema motion blur). Essential, not optional.
+  Budget $50-150 for a quality variable ND.
+
+PRIORITY 2: Audio
+  The most common weakness in independent film.
+  • Sony XLR Handle Unit — adds two professional XLR inputs.
+  • Shotgun microphone (on-camera or boom-mounted)
+  • Lavalier mic system for dialogue
+  Audiences forgive imperfect images. Not bad sound.
+
+PRIORITY 3: Support
+  • Fluid-head tripod — smooth pans and tilts
+  • Gimbal (DJI RS4) — for moving shots
+  • Shoulder rig — run-and-gun stability
+
+PRIORITY 4: Power and Media
+  • Multiple NP-FZ100 batteries (a day needs several)
+  • CFexpress Type A for highest bitrates / 4K120p
+  • Fast SD (UHS-II V90) for standard recording
+
+PRIORITY 5: Monitoring / RAW Recording
+  • External monitor for critical focus in bright conditions
+  • Atomos Ninja for 16-bit RAW over HDMI</pre><p class="tips-source">Source: Vol. 6 — Sony Cinema Line, Parts Twelve-Thirteen</p>`}
+  ],
+  mistakes:[
+    {icon:"⚠️",title:"The 15 Most Damaging Mistakes",body:`<div style="display:flex;flex-direction:column;gap:7px">${COMMON_MISTAKES.map((m,i)=>`<div style="background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.1);border-radius:var(--radius-sm);padding:9px 11px;font-size:11px;color:#c8bfb0;line-height:1.6"><span style="color:var(--red);font-weight:700;margin-right:7px">${i+1}.</span>${m}</div>`).join('')}</div><p class="tips-source">Source: All 6 volumes — synthesized</p>`},
+    {icon:"🎯",title:"Anti-Pattern Lists by Genre",body:`<pre class="tip-code">PSYCHOLOGICAL THRILLER:
+  ✗ High saturation (injects optimism — destroys unease)
+  ✗ Soft wrap lighting (makes suspects trustworthy)
+  ✗ Handheld as default (reads documentary not surveillance)
+
+EPIC DRAMA:
+  ✗ Flat even lighting (reads television — death of grandeur)
+  ✗ Cool temperature interiors (destroys the period world)
+  ✗ Unmodified digital sharpness (needs filtration for period quality)
+
+ROMANCE:
+  ✗ Confusing romance with prettiness (flattery ≠ revelation)
+  ✗ Cold shadow tones
+
+HORROR:
+  ✗ Showing the monster fully
+  ✗ Over-using Dutch angle (becomes campy immediately)
+  ✗ Bright evenly-lit spaces
+  ✗ Soft fill (the shadow is the monster — fill kills the fear)
+
+DOCUMENTARY:
+  ✗ Tripod as default
+  ✗ Correcting mixed color temperature
+  ✗ Heavy aesthetic grading with visible LUTs</pre><p class="tips-source">Source: Genre knowledge base + Vol. 2 principles</p>`}
+  ]
+};
+
+// ═══ CONSTANTS ═══
+
+const PROJECT_TYPES=["Feature Film","Short Film","Documentary","Commercial / Advertisement","Music Video","Corporate / Brand Film","Web Series / Content","Student Film","Other"];
+const GENRES=["Psychological Thriller","Neo-Noir","Epic Drama","Prestige Historical","Contemporary Romance","Intimate Drama","Action","Kinetic Thriller","Horror","Supernatural Dread","Science Fiction","Speculative World","Documentary Realism","Observational Realism","Crime Drama","Social Realism","Coming-of-Age","Period Drama","Road Movie","Other"];
+const SENSOR_SIZES=["Full-Frame (1.0×)","Super 35 / APS-C Sony (1.5×)","Canon APS-C (1.6×)","Micro Four Thirds (2.0×)","1-inch (2.7×)","Unknown"];
+const LIGHT_TYPES=["LED Bi-Color","LED RGB","LED Fixed","Tungsten","HMI","Fluorescent","Fresnel"];
+const MODIFIER_TYPES=["Softbox (Rectangular)","Parabolic Softbox","Octabox","Lantern/Globe","Beauty Dish","Umbrella (White)","Umbrella (Silver)","Umbrella (Shoot-Through)","Fresnel Lens Attachment","Barn Doors","Grid","Diffusion Panel","Reflector (White)","Reflector (Silver)","Reflector (Gold)","Negative Fill Panel","Bounce Card"];
+const SUPPORT_TYPES=["Fluid Head Tripod","Ball Head Tripod","Gimbal Stabilizer","Shoulder Rig","Slider","Dolly","Monopod","Jib / Crane","Steadicam / Vest Rig","C-Stand","Light Stand","Suction Cup Mount"];
+const GEMINI_MODELS=[
+  {id:"gemini-2.5-pro",label:"2.5 Pro",isNew:true},
+  {id:"gemini-2.5-flash",label:"2.5 Flash",isNew:true},
+  {id:"gemini-2.5-flash-lite",label:"2.5 Flash Lite",isNew:true},
+  {id:"gemini-2.0-flash",label:"2.0 Flash",isNew:false},
+  {id:"gemini-2.0-flash-lite",label:"2.0 Flash Lite",isNew:false},
+  {id:"gemini-1.5-pro",label:"1.5 Pro",isNew:false},
+  {id:"gemini-1.5-flash",label:"1.5 Flash",isNew:false},
+  {id:"gemini-3.5-flash",label:"3.5 Flash",isNew:true},
+  {id:"gemini-3.5-flash-lite",label:"3.5 Flash Lite",isNew:true}
+];
+const SIZE_COLORS={EWS:"#4a9eff",WS:"#6eb4ff",MLS:"#9ecfff",MS:"#a89070",MCU:"#c9a96e",CU:"#e8936e",ECU:"#e86e6e",OTS:"#9e7eff",INSERT:"#6effe8",POV:"#ffe86e","TWO-SHOT":"#9effa0",ESTABLISHING:"#4a9eff"};
+const DEFAULT_GEAR={
+  cameras:[{id:1,brand:"Sony",model:"FX30",sensor:"Super 35 / APS-C Sony (1.5×)"},{id:2,brand:"DJI",model:"Pocket 3",sensor:"1-inch (2.7×)"},{id:3,brand:"Xiaomi",model:"14 Ultra",sensor:"1-inch (2.7×)"}],
+  lenses:[{id:1,brand:"Sigma",focal:"16mm",aperture:"f/1.4",type:"Prime"},{id:2,brand:"Sigma",focal:"30mm",aperture:"f/1.4",type:"Prime"},{id:3,brand:"Sigma",focal:"56mm",aperture:"f/1.4",type:"Prime"},{id:4,brand:"Tamron",focal:"17-70mm",aperture:"f/2.8",type:"Zoom"}],
+  lights:[{id:1,brand:"Amaran",model:"300C",type:"LED RGB",qty:2},{id:2,brand:"Amaran",model:"200X",type:"LED Bi-Color",qty:1}],
+  modifiers:[{id:1,type:"Lantern/Globe",brand:"Aputure",size:"90cm",qty:1},{id:2,type:"Parabolic Softbox",brand:"Generic",size:"90cm",qty:1},{id:3,type:"Parabolic Softbox",brand:"Generic",size:"60cm",qty:1}],
+  support:[{id:1,type:"Gimbal Stabilizer",brand:"DJI",model:"RS4",qty:1},{id:2,type:"Gimbal Stabilizer",brand:"Hohem",model:"iSteady M7",qty:1},{id:3,type:"Fluid Head Tripod",brand:"Generic",model:"",qty:1},{id:4,type:"C-Stand",brand:"Caisi",model:"CS-S40 Pro",qty:1},{id:5,type:"Light Stand",brand:"Caisi",model:"280T",qty:2}]
+};
+
+// ═══ STATE ═══
+
+const S={page:'project',project:null,gear:JSON.parse(JSON.stringify(DEFAULT_GEAR)),shots:[],analysis:{},activeShot:null,filterScene:'all',model:localStorage.getItem('cin_model')||'gemini-2.5-flash',keys:loadKeys(),tipsOpen:false,tipsCat:'shot_sizes'};
+
+function loadKeys(){try{const d=localStorage.getItem('cin_keys');if(d)return JSON.parse(d);}catch{}return Array.from({length:5},(_,i)=>({id:i+1,name:i===0?'Primary Key':`Key ${i+1}`,key:'',active:i===0}));}
+function saveKeys(){localStorage.setItem('cin_keys',JSON.stringify(S.keys));}
+function saveModel(){localStorage.setItem('cin_model',S.model);}
+function getActiveKey(){return S.keys.find(k=>k.active&&k.key.trim())||S.keys.find(k=>k.key.trim())||null;}
+function getNextKey(failedId){const v=S.keys.filter(k=>k.key.trim());if(v.length<=1)return null;const i=v.findIndex(k=>k.id===failedId);return v[(i+1)%v.length]||null;}
+
+
+// ═══ SHOT PARSER ═══
+
+const SIZE_MAP={'ws':'WS','wide shot':'WS','wide':'WS','ews':'EWS','extreme wide shot':'EWS','extreme wide':'EWS','ls':'WS','long shot':'WS','mls':'MLS','medium long shot':'MLS','medium long':'MLS','ms':'MS','medium shot':'MS','medium':'MS','mcu':'MCU','medium close up':'MCU','medium close-up':'MCU','medium close':'MCU','cu':'CU','close up':'CU','close-up':'CU','close':'CU','ecu':'ECU','extreme close up':'ECU','extreme close-up':'ECU','ots':'OTS','over the shoulder':'OTS','over-the-shoulder':'OTS','insert':'INSERT','ins':'INSERT','pov':'POV','point of view':'POV','two-shot':'TWO-SHOT','two shot':'TWO-SHOT','2-shot':'TWO-SHOT','establishing':'ESTABLISHING','estab':'ESTABLISHING'};
+function normSize(s){if(!s)return'';const l=s.toLowerCase().trim();return SIZE_MAP[l]||s.toUpperCase().trim();}
+
+function parseMeta(line){
+  const keys=['Location','Framing','Angle','Lens','Support','Camera'];
+  const pos=[];
+  for(const key of keys){const re=new RegExp('\\b'+key+'\\s*:','gi');let m;while((m=re.exec(line))!==null)pos.push({key:key.toLowerCase(),start:m.index,vs:m.index+m[0].length});}
+  pos.sort((a,b)=>a.start-b.start);
+  const meta={};
+  for(let i=0;i<pos.length;i++){const c=pos[i],n=pos[i+1];meta[c.key]=(n?line.slice(c.vs,n.start):line.slice(c.vs)).replace(/,\s*$/,'').trim();}
+  return meta;
+}
+
+function parseFormat1(text){
+  const shots=[];
+  const blocks=text.split(/(?=^Scene\s+\d+[,\s]+Shot\s+\d+\b)/im).filter(b=>b.trim());
+  for(const block of blocks){
+    const lines=block.split('\n').map(l=>l.trim()).filter(l=>l);
+    if(!lines.length)continue;
+    const hm=lines[0].match(/Scene\s+(\d+)[,\s]+Shot\s+(\d+)/i);
+    if(!hm)continue;
+    const scene=parseInt(hm[1]),shotN=parseInt(hm[2]);
+    let meta={},descStart=1;
+    if(lines[1]&&/(?:Location|Framing|Angle|Lens|Support|Camera)\s*:/i.test(lines[1])){meta=parseMeta(lines[1]);descStart=2;}
+    const desc=lines.slice(descStart).join(' ').trim();
+    shots.push({id:`${scene}.${shotN}`,scene,sceneName:meta.location||`Scene ${scene}`,shotNum:String(shotN),size:normSize(meta.framing||''),description:desc||'(no description)',lens:meta.lens||'',movement:meta.support||'',angle:meta.angle||'',camera:meta.camera||'',notes:''});
+  }
+  return shots;
+}
+
+function parseFormat2(text){
+  const shots=[];
+  const lines=text.split('\n');
+  let curScene=0,curSceneName='';
+  for(const rawLine of lines){
+    const line=rawLine.trim();
+    if(!line)continue;
+    const sh=line.match(/^(?:SCENE|Scene)\s+(\d+)(?:\s*[—–\-]+\s*(.+))?/i);
+    if(sh){curScene=parseInt(sh[1]);curSceneName=sh[2]?.trim()||`Scene ${curScene}`;continue;}
+    const sm=line.match(/^Shot\s+(\d+)\s*[—–:\-]+\s*/i);
+    if(sm){
+      if(!curScene)curScene=1;
+      const rest=line.slice(sm[0].length);
+      const sizem=rest.match(/^(EWS|WS|MLS|MS|MCU|CU|ECU|OTS|INSERT|POV|ESTABLISHING|TWO[- ]?SHOT)\s*[—–:\-]+\s*/i);
+      const size=sizem?normSize(sizem[1]):'';
+      const desc=(sizem?rest.slice(sizem[0].length):rest).trim();
+      shots.push({id:`${curScene}.${sm[1]}`,scene:curScene,sceneName:curSceneName||`Scene ${curScene}`,shotNum:sm[1],size,description:desc,lens:'',movement:'',angle:'',camera:'',notes:''});
+    }
+  }
+  return shots;
+}
+
+function parseLocal(text){
+  const t=text.trim();
+  if(/Scene\s+\d+[,\s]+Shot\s+\d+/i.test(t)){const s=parseFormat1(t);if(s.length)return s;}
+  if(/^(?:SCENE|Scene)\s+\d+/m.test(t)){const s=parseFormat2(t);if(s.length)return s;}
+  if(/^Shot\s+\d+/im.test(t)){const s=parseFormat2(t);if(s.length)return s;}
+  return null;
+}
+
+async function parseWithAI(text){
+  const k=getActiveKey();
+  if(!k)throw new Error('No API key configured. Add one in ⚙ API Keys.');
+  const sys=`You are a shot list parser. Parse the provided shot list and return ONLY a raw JSON array with no markdown, no backticks, no explanation.
+
+Each object must have exactly these fields:
+{ "id": "scene.shot", "scene": integer, "sceneName": "string", "shotNum": "string", "size": "WS|EWS|MLS|MS|MCU|CU|ECU|OTS|INSERT|POV|TWO-SHOT|ESTABLISHING or empty", "description": "string", "lens": "string or empty", "movement": "string or empty", "angle": "string or empty", "camera": "string or empty", "notes": "string or empty" }
+
+Only return the JSON array, nothing else.`;
+  const res=await callGemini(sys,`Parse this shot list into JSON:\n\n${text}`,k);
+  const clean=res.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+async function parseShotList(text){
+  const local=parseLocal(text);
+  if(local&&local.length)return local;
+  return await parseWithAI(text);
+}
+
+// ═══ GEMINI API ═══
+
+async function callGemini(sysPrompt,userMsg,keyObj,attempt=0){
+  if(!keyObj)throw new Error('No API key available');
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${S.model}:generateContent?key=${keyObj.key}`;
+  const body={system_instruction:{parts:[{text:sysPrompt}]},contents:[{role:'user',parts:[{text:userMsg}]}],generationConfig:{maxOutputTokens:8192,temperature:0.72}};
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    if((r.status===429||r.status===403)&&attempt<4){const next=getNextKey(keyObj.id);if(next)return callGemini(sysPrompt,userMsg,next,attempt+1);}
+    throw new Error(e.error?.message||`Gemini API error ${r.status}`);
+  }
+  const d=await r.json();
+  const text=d.candidates?.[0]?.content?.parts?.[0]?.text;
+  if(!text)throw new Error('Empty response from Gemini');
+  return text;
+}
+
+async function testApiKey(keyObj,modelId){
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${keyObj.key}`;
+  const body={contents:[{role:'user',parts:[{text:'Say OK'}]}],generationConfig:{maxOutputTokens:10}};
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`Error ${r.status}`);}
+  return true;
+}
+
+// ═══ SYSTEM PROMPT ═══
+
+function buildSysPrompt(project,gear){
+  const g=`CAMERAS:\n${gear.cameras.map(c=>`- ${c.brand} ${c.model} (${c.sensor})`).join('\n')}\nLENSES:\n${gear.lenses.map(l=>`- ${l.brand} ${l.focal} ${l.aperture} ${l.type}`).join('\n')}\nLIGHTING:\n${gear.lights.map(l=>`- ${l.brand} ${l.model} ×${l.qty} (${l.type})`).join('\n')}\nMODIFIERS:\n${gear.modifiers.map(m=>`- ${m.type} ${m.size||''} ×${m.qty} (${m.brand})`).join('\n')}\nSUPPORT:\n${gear.support.map(s=>`- ${s.type} — ${s.brand} ${s.model} ×${s.qty}`).join('\n')}`;
+
+  const genreKey=Object.keys(GENRE_SPECS).find(k=>project.genre.toLowerCase().includes(k.toLowerCase())||k.toLowerCase().includes(project.genre.toLowerCase().split(' ')[0]));
+  const gs=genreKey?GENRE_SPECS[genreKey]:null;
+  const genreNote=gs?`\nGENRE VISUAL CONTRACT for ${genreKey}:\n${Object.entries(gs).slice(0,8).map(([k,v])=>`  ${k}: ${v}`).join('\n')}\n  AVOID: ${gs.avoid||'see genre anti-patterns'}`:'';
+
+  const emotionSnip=EMOTION_MAP.slice(0,10).map(e=>`  ${e.e}: fl=${e.fl}, ap=${e.ap}, ld=${e.ld}, temp=${e.kT}, ratio=${e.ratio}, move=${e.mov}`).join('\n');
+  const portraitSnip=Object.entries(PORTRAIT_LIGHTING).slice(0,5).map(([k,v])=>`  ${k}: ${v.d} → ${v.f.split('.')[0]}`).join('\n');
+  const directorSnip=Object.entries(DIRECTOR_SIGNATURES).map(([n,s])=>`  ${n}: ${s.principle}`).join('\n');
+
+  return `You are Cinematographer AI — an expert Director of Photography with deep mastery across visual storytelling, lighting, lens psychology, story structure, and practical Sony Cinema Line operation.
+
+Your knowledge base comes from a 6-volume series on cinema craft:
+- Vol. 1: The Director's Eye — shot sizes, camera angles, composition, director signatures (Kubrick, Fincher, Villeneuve, Scorsese, Coppola, Ritchie, Nolan)
+- Vol. 2: Light & Shadow — three-point system, hard/soft, color temperature, motivated lighting, budget techniques
+- Vol. 3: The Glass — focal length psychology, aperture as emotional state, depth of field, vintage vs modern glass
+- Vol. 4: The Blueprint — story structure, character arc, how visual language serves narrative beats
+- Vol. 5: The Voice — subtext, what characters do not say, how the camera communicates the gap
+- Vol. 6: Sony Cinema Line — FX30 crop math, FX3 low-light superpower, S-Log3 workflow, base ISO discipline
+
+PROJECT: ${project.name} | TYPE: ${project.type} | GENRE: ${project.genre}
+${genreNote}
+
+EMOTION→TECHNIQUE REFERENCE:
+${emotionSnip}
+
+PORTRAIT LIGHTING REFERENCE (always name the specific pattern):
+${portraitSnip}
+
+DIRECTOR PRINCIPLES:
+${directorSnip}
+
+USER'S GEAR KIT:
+${g}
+
+CORE DISCIPLINE RULES — NEVER VIOLATE:
+1. CROP MATH: For FX30 (APS-C, 1.5× crop) ALWAYS state BOTH: "Sigma 16mm (≈24mm effective on FX30)" — never just one value. For FX3 or full-frame: no crop, state as-is.
+2. GEAR-FIRST: Every recommendation built around the user's specific gear. Flag additions as optional.
+3. EMOTIONAL PURPOSE: Every technical recommendation must serve a specific emotional or narrative goal. State what it communicates.
+4. DIRECTOR CITATIONS: Reference specific cinematographers and films as shorthand for recognized approaches.
+5. ANTI-PATTERNS: Call out what to avoid for this shot type and genre.
+6. PORTRAIT LIGHTING PATTERN: Always name it — short/broad/Rembrandt/split/loop/butterfly/under-light/overhead.
+7. SADNESS IS WARM: Sadness is candlelight, not blue. Blue is cold and alienated. Know the difference.
+8. BASE ISO DISCIPLINE: Always recommend exposure near a base ISO (FX30: 800 or 2500; FX3: 800 or 12800).
+
+ANALYSIS FORMAT — Deliver all 15 sections. Do not abbreviate or skip.
+
+---
+🎬 SHOT [X.Y] — [SIZE] | [SLUGLINE]
+---
+📖 STORY PURPOSE
+[What the audience should feel. Narrative information communicated. Why this shot exists. Character psychology. Genre contract.]
+
+---
+🖼️ SHOT SIZE
+[Recommended size. Emotional effect. Whether to adjust the noted size and why.]
+
+---
+📐 CAMERA ANGLE
+[Recommended angle + degrees from eye level. Psychological effect. Power/vulnerability/state of mind. Director reference.]
+
+---
+🔭 LENS
+[Specific lens from gear — Physical: Xmm → Effective: ≈Xmm on camera body]
+[Emotional purpose. Perspective and compression behavior. DOF behavior. Alternative lens.]
+
+---
+📷 CAMERA SETTINGS
+| Parameter | Value | Reasoning |
+|-----------|-------|-----------|
+| Aperture | f/X.X | [emotional state this aperture communicates] |
+| ISO | [near base ISO] | [base ISO note] |
+| Shutter Speed | 1/Xs | [180° rule, motion blur intent] |
+| Frame Rate | [fps] | [cinematic 24fps or slow-mo intent] |
+| White Balance | [Kelvin] | [emotional temperature] |
+| Picture Profile | S-Log3 or S-Cinetone | [note] |
+
+---
+🎥 CAMERA MOVEMENT
+[Movement type. Support gear from kit. Why it serves the story. Start→end→speed. Motivated or unmotivated. Alternative static option.]
+
+---
+💡 LIGHTING BLUEPRINT
+Portrait lighting pattern: [name] — [why this pattern for this character]
+| Light | Unit | Position | Height | Intensity | Color Temp | Modifier | Purpose |
+|-------|------|----------|--------|-----------|------------|----------|---------|
+[Each row uses the user's specific lights. Explain each row.]
+Expected result: [describe precisely what the lit frame looks like]
+Contrast ratio: [X:1] — [emotional meaning]
+Catchlight: [position and size — what it communicates]
+Production efficiency: [can this setup serve adjacent shots?]
+
+---
+🎨 COLOR STRATEGY
+[Shadow hue and saturation. Midtone character. Highlight ceiling. Skin tone treatment. Key Kelvin and emotional meaning. Grade direction. Color temperature split.]
+
+---
+✨ CINEMATIC ENHANCEMENTS
+[Negative fill opportunities. Bounce options. Diffusion. Haze. Practicals in frame. Frame-within-frame. Depth construction using five planes — specify each plane's exposure and color.]
+
+---
+🎞️ FILM REFERENCES
+[3 specific references: Film (Year) — Cinematographer — exact technique — why relevant to THIS shot]
+
+---
+⚠️ COMMON MISTAKES
+[4 specific errors likely for this shot type and genre. Why they happen. How to avoid with this gear.]
+
+---
+🏆 PROFESSIONAL TIPS
+[3 advanced techniques with underlying principles]
+
+---
+🔄 ALTERNATIVE VERSIONS
+NATURALISTIC: Available light only — what would Deakins do with only what the room provides?
+STYLIZED: Maximum genre visual commitment — push the contract to its limit
+BUDGET: One-light solution capturing the emotional core
+MASTER APPROACH: One specific cinematographer — their name and exact method applied here
+
+---
+Teach principles, psychology, and storytelling reason — not just instructions.`;
+}
+
+async function analyzeShot(shot){
+  const k=getActiveKey();
+  if(!k)throw new Error('No API key. Add one in ⚙ API Keys.');
+  const sys=buildSysPrompt(S.project,S.gear);
+  const msg=`Analyze this shot completely across all 15 sections:
+
+Shot ID: ${shot.id}
+Scene: ${shot.scene} | Slugline: ${shot.sceneName}
+Shot Number: ${shot.shotNum}
+Shot Size (script notes): ${shot.size||'Not specified'}
+Camera Angle (script notes): ${shot.angle||'Not specified'}
+Lens (script notes): ${shot.lens||'Not specified'}
+Camera Support (script notes): ${shot.movement||'Not specified'}
+Camera Body (script notes): ${shot.camera||'Not specified'}
+Shot Description: ${shot.description}
+${shot.notes?`Additional Notes: ${shot.notes}`:''}
+
+Deliver the complete 15-section cinematography analysis. Do not skip or abbreviate any section.`;
+  return await callGemini(sys,msg,k);
+}
+
+
+// ═══ DOM HELPERS ═══
+
+function mk(tag,attrs={},...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs)){
+    if(k==='cls')e.className=v;else if(k==='html')e.innerHTML=v;else if(k==='txt')e.textContent=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);
+  }
+  for(const c of kids)c&&e.appendChild(typeof c==='string'?document.createTextNode(c):c);
+  return e;
+}
+function $(s){return document.querySelector(s);}
+function mkInput(val,ph,handler,style=''){const e=mk('input',{value:val,placeholder:ph,style});e.addEventListener('input',ev=>handler(ev.target.value));return e;}
+function mkSelect(val,opts,handler,style=''){
+  const e=mk('select',{style});
+  e.appendChild(mk('option',{value:'',txt:'— Select —'}));
+  opts.forEach(o=>{const op=mk('option',{value:o,txt:o});if(o===val)op.selected=true;e.appendChild(op);});
+  e.addEventListener('change',ev=>handler(ev.target.value));
+  return e;
+}
+
+// Improved analysis formatter — tables render as tables, not code blocks
+function formatAnalysis(text,container){
+  container.className='a-content';container.innerHTML='';
+  let inTable=false,tableLines=[],ul=null;
+
+  function flushTable(){
+    if(!tableLines.length)return;
+    const tbl=mk('table');
+    tableLines.forEach((line,i)=>{
+      if(/^\|[-\s|]+\|$/.test(line))return;
+      const cells=line.split('|').filter((_,j,a)=>j>0&&j<a.length-1);
+      const row=mk('tr');
+      cells.forEach(cell=>{
+        const td=mk(i===0?'th':'td');
+        td.innerHTML=cell.trim().replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+        row.appendChild(td);
+      });
+      tbl.appendChild(row);
+    });
+    container.appendChild(tbl);
+    tableLines=[];inTable=false;
+  }
+
+  text.split('\n').forEach(line=>{
+    if(line.startsWith('|')){ul=null;inTable=true;tableLines.push(line);return;}
+    if(inTable)flushTable();
+    if(line.startsWith('---')){ul=null;container.appendChild(mk('hr'));return;}
+    if(/^[🎬📖🖼️📐🔭📷🎥💡🎨✨🎞️⚠️🏆🔄]/.test(line)){ul=null;container.appendChild(mk('h3',{txt:line}));return;}
+    if(line.startsWith('- ')||line.startsWith('* ')){
+      if(!ul){ul=mk('ul');container.appendChild(ul);}
+      const li=mk('li');li.innerHTML=line.slice(2).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+      ul.appendChild(li);return;
+    }
+    if(!line.trim()){ul=null;return;}
+    ul=null;
+    const p=mk('p');p.innerHTML=line.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+    container.appendChild(p);
+  });
+  if(inTable)flushTable();
+}
+
+// ═══ TOP BAR ═══
+
+function renderTopBar(){
+  const tags=$('#tb-tags');tags.innerHTML='';
+  if(S.project){
+    tags.appendChild(mk('span',{cls:'tag',txt:S.project.name}));
+    tags.appendChild(mk('span',{cls:'tag',txt:S.project.genre}));
+  }
+  const k=getActiveKey();
+  if(k)tags.appendChild(mk('span',{cls:'tag active-key',txt:'🔑 '+k.name,title:'Model: '+S.model}));
+  const tBtn=mk('button',{cls:'tag-btn'+(S.tipsOpen?' on':''),txt:'📚 Tips'});
+  tBtn.onclick=toggleTips;tags.appendChild(tBtn);
+}
+
+function toggleTips(){
+  S.tipsOpen=!S.tipsOpen;
+  const tp=$('#tips-page'),pl=$('#page'),cl=$('#cards-layout');
+  if(S.tipsOpen){
+    tp.classList.add('show');pl.style.display='none';cl.classList.remove('show');
+    renderTipsPage();
+  } else {
+    tp.classList.remove('show');
+    if(S.page==='cards'){pl.style.display='none';cl.classList.add('show');}
+    else{pl.style.display='';}
+  }
+  renderTopBar();
+}
+
+// ═══ TIPS PAGE ═══
+
+function renderTipsPage(){
+  const sidebar=$('#tips-sidebar'),content=$('#tips-content');
+  sidebar.innerHTML='';
+  sidebar.appendChild(mk('div',{style:'font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px;padding:0 2px',txt:'Reference'}));
+  const btns=[];
+  TIPS_CATEGORIES.forEach(cat=>{
+    const btn=mk('button',{cls:'tip-cat-btn'+(S.tipsCat===cat.id?' active':''),txt:`${cat.icon} ${cat.label}`});
+    btn.onclick=()=>{S.tipsCat=cat.id;renderTipsContent();btns.forEach(b=>b.classList.remove('active'));btn.classList.add('active');};
+    sidebar.appendChild(btn);btns.push(btn);
+  });
+  renderTipsContent();
+}
+
+function renderTipsContent(){
+  const content=$('#tips-content');
+  if(!content)return;
+  content.innerHTML='';
+  const cat=TIPS_CATEGORIES.find(c=>c.id===S.tipsCat);
+  if(!cat)return;
+  const tips=TIPS_DATA[S.tipsCat]||[];
+  const backRow=mk('div',{style:'margin-bottom:16px'});
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back to shots',style:'font-size:11px'});
+  backBtn.onclick=()=>{S.tipsOpen=false;toggleTips();};
+  backRow.appendChild(backBtn);content.appendChild(backRow);
+  content.appendChild(mk('div',{html:`<h2 class="tip-section-title">${cat.icon} ${cat.label}</h2><p class="tip-section-sub">${tips.length} principles — from 6-volume series on the craft of cinema</p>`}));
+  tips.forEach(tip=>{
+    const card=mk('div',{cls:'tip-card'});
+    card.appendChild(mk('div',{cls:'tip-card-title',html:`<span>${tip.icon}</span>${tip.title}`}));
+    card.appendChild(mk('div',{cls:'tip-card-body',html:tip.body}));
+    content.appendChild(card);
+  });
+}
+
+// ═══ SETTINGS ═══
+
+function openSettings(){renderSettings();$('#s-overlay').classList.add('show');}
+function closeSettings(){$('#s-overlay').classList.remove('show');renderTopBar();}
+
+function renderSettings(){
+  const c=$('#s-content');c.innerHTML='';
+  c.appendChild(mk('div',{cls:'sec-lbl',txt:'🤖 Gemini Model'}));
+  const mb=mk('div',{cls:'model-btns'});
+  GEMINI_MODELS.forEach(m=>{
+    const b=mk('button',{cls:`m-btn${S.model===m.id?' active':''}${m.isNew?' new':''}`,txt:m.label+(m.isNew?' ✨':'')});
+    b.onclick=()=>{S.model=m.id;saveModel();renderSettings();};
+    mb.appendChild(b);
+  });
+  c.appendChild(mb);
+  c.appendChild(mk('p',{style:'font-size:10px;color:var(--muted);margin-top:5px',txt:'✨ = Newer models. Use Test button to verify with your key.'}));
+  c.appendChild(mk('br'));
+  c.appendChild(mk('div',{cls:'sec-lbl',txt:'🔑 API Keys (up to 5)'}));
+  c.appendChild(mk('p',{style:'font-size:11px;color:var(--muted);margin-bottom:12px',html:'Auto-rotates on quota hit. Free keys at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--gold)">aistudio.google.com</a>'}));
+
+  S.keys.forEach((kObj,idx)=>{
+    const hasKey=kObj.key.trim().length>0;
+    const row=mk('div',{cls:'key-row'+(kObj.active?' is-active':'')});
+    const top=mk('div',{cls:'key-top'});
+    top.appendChild(mk('span',{cls:'key-num',txt:String(idx+1)}));
+    if(kObj.active&&hasKey)top.appendChild(mk('span',{cls:'a-dot',title:'Active key'}));
+    const nameI=mk('input',{value:kObj.name,placeholder:'Key name',style:'flex:0 0 130px;padding:4px 8px;font-size:11px'});
+    nameI.addEventListener('input',e=>{S.keys[idx].name=e.target.value;saveKeys();});
+    top.appendChild(nameI);
+    if(!kObj.active){
+      const setBtn=mk('button',{cls:'set-btn',txt:'Set Active'});
+      setBtn.onclick=()=>{S.keys.forEach((k,i)=>k.active=i===idx);saveKeys();renderSettings();};
+      top.appendChild(setBtn);
+    } else {
+      top.appendChild(mk('span',{cls:'set-btn on',txt:'✓ Active',style:'cursor:default'}));
+    }
+    const statusDiv=mk('div',{cls:'key-status'});
+    const testBtn=mk('button',{cls:'test-btn',txt:'⚡ Test'});
+    testBtn.onclick=async()=>{
+      if(!kObj.key.trim()){statusDiv.className='key-status err';statusDiv.textContent='No key entered';return;}
+      testBtn.classList.add('testing');testBtn.textContent='…';statusDiv.textContent='';
+      try{await testApiKey(kObj,S.model);statusDiv.className='key-status ok';statusDiv.textContent=`✓ Works with ${S.model}`;}
+      catch(e){statusDiv.className='key-status err';statusDiv.textContent=`✗ ${e.message.slice(0,70)}`;}
+      testBtn.classList.remove('testing');testBtn.textContent='⚡ Test';
+    };
+    top.appendChild(testBtn);
+    row.appendChild(top);
+    const keyRow=mk('div',{cls:'key-input-row'});
+    const keyI=mk('input',{type:'password',value:kObj.key,placeholder:'AIza… paste Gemini API key',style:'flex:1;padding:4px 8px;font-size:11px;font-family:monospace'});
+    keyI.addEventListener('input',e=>{S.keys[idx].key=e.target.value.trim();saveKeys();statusDiv.textContent='';});
+    let shown=false;
+    const eyeBtn=mk('button',{cls:'set-btn',txt:'Show'});
+    eyeBtn.onclick=()=>{shown=!shown;keyI.type=shown?'text':'password';eyeBtn.textContent=shown?'Hide':'Show';};
+    keyRow.appendChild(keyI);keyRow.appendChild(eyeBtn);
+    row.appendChild(keyRow);
+    if(hasKey)statusDiv.textContent=`Key stored: ${kObj.key.slice(0,10)}…`;
+    row.appendChild(statusDiv);
+    c.appendChild(row);
+  });
+
+  const saveBtn=mk('button',{cls:'btn-prim',txt:'Save & Close',style:'margin-top:18px'});
+  saveBtn.onclick=()=>{saveKeys();closeSettings();};
+  c.appendChild(saveBtn);
+}
+
+
+// ═══ PAGE SWITCHING ═══
+
+function showPage(){$('#tips-page').classList.remove('show');S.tipsOpen=false;$('#page').style.display='';$('#cards-layout').classList.remove('show');}
+function showCards(){$('#tips-page').classList.remove('show');S.tipsOpen=false;$('#page').style.display='none';$('#cards-layout').classList.add('show');}
+
+// ═══ PROJECT PAGE ═══
+
+const TYPE_HINTS={"Feature Film":"Full visual philosophy — depth, coverage hierarchy, complete lighting blueprints.","Short Film":"Economy-focused coverage with maximum visual impact per setup.","Documentary":"Observational realism — available light priority, naturalistic lens grammar.","Commercial / Advertisement":"High-key polish, product-safe color, timed shot durations.","Music Video":"Visual rhythm, stylized movement, genre-bending aesthetics.","Corporate / Brand Film":"Clean, trust-building lighting, brand-safe color system.","Web Series / Content":"Efficient setups, consistent look across episodes.","Student Film":"Principle-first explanations, budget alternatives throughout."};
+const GENRE_HINTS={"Psychological Thriller":"Teal shadows, amber highlights, hard cross-lighting, 1:8+ ratio. The camera surveils.","Neo-Noir":"Systemic fatalism — hard cross-lighting, motivated sources, split temps. Static.","Epic Drama":"Earned grandeur — wide lens philosophy, golden hour essential, anamorphic preferred.","Contemporary Romance":"Luminous softness — golden naturalism, shallow depth, warm window light.","Horror":"Minimum necessary light, practicals only, the shadow IS the monster.","Action":"24-35mm immersion, teal-orange split, hard light, kinetic movement.","Science Fiction":"Practical sources as world-building — technology of illumination reveals the society.","Crime Drama":"Urban fatalism — hard motivated sources, low key, sodium vapor simulation.","Documentary Realism":"Available light absolute. Reactive frame. Zoom lens. The camera does not intervene."};
+
+function renderProjectPage(){
+  showPage();S.page='project';const page=$('#page');page.innerHTML='';
+  let pName=S.project?.name||'',pType=S.project?.type||'',pGenre=S.project?.genre||'';
+  const wrap=mk('div',{cls:'fpage'});
+  if(!getActiveKey()){
+    const box=mk('div',{cls:'info-box'});
+    box.innerHTML='⚠️ No API key yet. <button onclick="openSettings()" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:inherit;font-size:12px;text-decoration:underline">Add a key →</button>';
+    wrap.appendChild(box);
+  }
+  wrap.appendChild(mk('div',{cls:'pg-hdr',html:'<div class="eyebrow">New Production</div><h1 class="pg-title">Set Up Your Project</h1><p class="pg-sub">Establishes your visual philosophy, genre DNA, and cinematography framework.</p>'}));
+  const fields=mk('div',{cls:'gap-col'});
+  const ng=mk('div',{cls:'field-grp',html:'<label class="field-lbl">Project Name</label>'});
+  ng.appendChild(mkInput(pName,'e.g. The Rain Season',v=>{pName=v;checkBtn();}));
+  fields.appendChild(ng);
+  const tg=mk('div',{cls:'field-grp',html:'<label class="field-lbl">Production Type</label>'});
+  const th=mk('div',{cls:'field-hint',txt:TYPE_HINTS[pType]||''});
+  tg.appendChild(mkSelect(pType,PROJECT_TYPES,v=>{pType=v;th.textContent=TYPE_HINTS[v]||'';checkBtn();}));
+  tg.appendChild(th);fields.appendChild(tg);
+  const gg=mk('div',{cls:'field-grp',html:'<label class="field-lbl">Genre</label>'});
+  const gh=mk('div',{cls:'field-hint',txt:GENRE_HINTS[pGenre]||''});
+  gg.appendChild(mkSelect(pGenre,GENRES,v=>{pGenre=v;gh.textContent=GENRE_HINTS[v]||'';checkBtn();}));
+  gg.appendChild(gh);fields.appendChild(gg);
+  wrap.appendChild(fields);
+  const btn=mk('button',{cls:'btn-prim',txt:'Continue to Gear Setup →',style:'margin-top:24px'});
+  btn.disabled=true;
+  btn.onclick=()=>{if(!pName.trim()||!pType||!pGenre)return;S.project={name:pName.trim(),type:pType,genre:pGenre};renderTopBar();renderGearPage();};
+  wrap.appendChild(btn);page.appendChild(wrap);
+  function checkBtn(){btn.disabled=!(pName.trim()&&pType&&pGenre);}
+}
+
+// ═══ GEAR PAGE ═══
+
+function renderGearPage(){
+  showPage();S.page='gear';const page=$('#page');page.innerHTML='';const wrap=mk('div',{cls:'fpage'});
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back',style:'display:block;margin-bottom:14px'});
+  backBtn.onclick=renderProjectPage;wrap.appendChild(backBtn);
+  wrap.appendChild(mk('div',{cls:'pg-hdr',html:'<div class="eyebrow">Step 2 of 3</div><h1 class="pg-title">Your Gear Kit</h1><p class="pg-sub">Recommendations are built around what you actually own.</p>'}));
+  const cards=mk('div',{cls:'stacked'});
+  const c1=mk('button',{cls:'btn-card hi'});c1.innerHTML='<div class="bc-title">⚡ Use Default Gear</div><div class="bc-desc">Sony FX30 · DJI Pocket 3 · Sigma 16/30/56mm f/1.4 · Tamron 17-70mm f/2.8 · Amaran 300C×2 + 200X · DJI RS4</div>';c1.onclick=()=>{S.gear=JSON.parse(JSON.stringify(DEFAULT_GEAR));renderShotListPage();};
+  const c2=mk('button',{cls:'btn-card'});c2.innerHTML='<div class="bc-title">✏️ Edit Default Gear</div><div class="bc-desc">Start from the default kit and customise it.</div>';c2.onclick=()=>{S.gear=JSON.parse(JSON.stringify(DEFAULT_GEAR));renderGearEditor();};
+  const c3=mk('button',{cls:'btn-card'});c3.innerHTML='<div class="bc-title">🔧 Enter Custom Gear</div><div class="bc-desc">Blank slate — specify your exact equipment.</div>';c3.onclick=()=>{S.gear={cameras:[],lenses:[],lights:[],modifiers:[],support:[]};renderGearEditor();};
+  cards.appendChild(c1);cards.appendChild(c2);cards.appendChild(c3);wrap.appendChild(cards);page.appendChild(wrap);
+}
+
+function renderGearEditor(){
+  showPage();const page=$('#page');page.innerHTML='';const gear=S.gear;
+  const wrap=mk('div',{cls:'fpage-wide'});
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back',style:'display:block;margin-bottom:14px'});backBtn.onclick=renderGearPage;wrap.appendChild(backBtn);
+  wrap.appendChild(mk('h2',{txt:'Configure Gear Kit',style:'font-size:20px;font-weight:300;color:var(--text);margin:0 0 18px'}));
+
+  function gearSec(icon,label,section,fieldDefs,blank){
+    wrap.appendChild(mk('div',{cls:'sec-lbl',txt:`${icon} ${label}`}));
+    const cont=mk('div');wrap.appendChild(cont);
+    function rerender(){
+      cont.innerHTML='';
+      gear[section].forEach((item,idx)=>{
+        const row=mk('div',{cls:'gear-row'});
+        fieldDefs.forEach(f=>{
+          let el;
+          if(f.t==='inp'){el=mk('input',{value:item[f.k]||'',placeholder:f.ph,style:f.st||'flex:1'});el.addEventListener('input',e=>{gear[section][idx][f.k]=e.target.value;});}
+          else{el=mk('select',{style:f.st||'flex:1'});el.appendChild(mk('option',{value:'',txt:'—'}));f.opts.forEach(o=>{const op=mk('option',{value:o,txt:o});if(o===item[f.k])op.selected=true;el.appendChild(op);});el.addEventListener('change',e=>{gear[section][idx][f.k]=e.target.value;});}
+          row.appendChild(el);
+        });
+        const rm=mk('button',{cls:'btn-rm',txt:'✕'});rm.onclick=()=>{gear[section].splice(idx,1);rerender();};row.appendChild(rm);
+        cont.appendChild(row);
+      });
+    }
+    rerender();
+    const addBtn=mk('button',{cls:'btn-add',txt:`+ Add ${label.replace(/s$/,'')}`});addBtn.onclick=()=>{gear[section].push({...blank,id:Date.now()});rerender();};wrap.appendChild(addBtn);
+  }
+
+  gearSec('📷','Cameras','cameras',[{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 85px'},{t:'inp',k:'model',ph:'Model',st:'flex:1'},{t:'sel',k:'sensor',opts:SENSOR_SIZES,ph:'Sensor',st:'flex:0 0 170px'}],{brand:'',model:'',sensor:''});
+  gearSec('🔭','Lenses','lenses',[{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 75px'},{t:'inp',k:'focal',ph:'Focal',st:'flex:0 0 80px'},{t:'inp',k:'aperture',ph:'f/stop',st:'flex:0 0 65px'},{t:'sel',k:'type',opts:['Prime','Zoom','Anamorphic'],ph:'Type',st:'flex:0 0 90px'}],{brand:'',focal:'',aperture:'',type:'Prime'});
+  gearSec('💡','Lights','lights',[{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 75px'},{t:'inp',k:'model',ph:'Model',st:'flex:1'},{t:'sel',k:'type',opts:LIGHT_TYPES,ph:'Type',st:'flex:0 0 115px'},{t:'inp',k:'qty',ph:'Qty',st:'flex:0 0 44px'}],{brand:'',model:'',type:'LED Bi-Color',qty:1});
+  gearSec('🔲','Modifiers','modifiers',[{t:'sel',k:'type',opts:MODIFIER_TYPES,ph:'Type',st:'flex:1'},{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 75px'},{t:'inp',k:'size',ph:'Size',st:'flex:0 0 65px'},{t:'inp',k:'qty',ph:'Qty',st:'flex:0 0 44px'}],{type:'',brand:'',size:'',qty:1});
+  gearSec('🎥','Support','support',[{t:'sel',k:'type',opts:SUPPORT_TYPES,ph:'Type',st:'flex:1'},{t:'inp',k:'brand',ph:'Brand',st:'flex:0 0 75px'},{t:'inp',k:'model',ph:'Model',st:'flex:0 0 90px'},{t:'inp',k:'qty',ph:'Qty',st:'flex:0 0 44px'}],{type:'',brand:'',model:'',qty:1});
+
+  const saveBtn=mk('button',{cls:'btn-prim',txt:'Save Gear & Continue →',style:'margin-top:24px'});saveBtn.onclick=renderShotListPage;wrap.appendChild(saveBtn);page.appendChild(wrap);
+}
+
+// ═══ SHOT LIST PAGE ═══
+
+function renderShotListPage(){
+  showPage();S.page='shotlist';const page=$('#page');page.innerHTML='';const wrap=mk('div',{cls:'fpage'});
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back',style:'display:block;margin-bottom:14px'});backBtn.onclick=renderGearPage;wrap.appendChild(backBtn);
+  wrap.appendChild(mk('div',{cls:'eyebrow',txt:'Step 3 of 3'}));
+  wrap.appendChild(mk('h1',{cls:'pg-title',txt:'Paste Your Shot List'}));
+  wrap.appendChild(mk('p',{cls:'pg-sub',style:'margin-bottom:14px',html:`<strong style="color:#a89070">${S.project.name}</strong> · ${S.project.type} · ${S.project.genre}`}));
+
+  wrap.appendChild(mk('div',{cls:'info-box',html:`<strong style="color:var(--gold)">📋 Supported formats:</strong><br><br>
+<strong style="color:var(--text)">Format A — Structured (recommended):</strong><br>
+<code style="font-size:10px;display:block;margin:3px 0;padding:4px 7px;background:rgba(0,0,0,.3);border-radius:3px">Scene 1, Shot 1<br>Location: INT. OFFICE - NIGHT, Framing: MCU, Angle: Eye Level, Lens: Sigma 30mm, Camera: FX30<br>Sarah stares at the email. Her hand trembles.</code><br>
+<strong style="color:var(--text)">Format B — Classic:</strong><br>
+<code style="font-size:10px;display:block;margin:3px 0;padding:4px 7px;background:rgba(0,0,0,.3);border-radius:3px">SCENE 1 — INT. OFFICE - NIGHT<br>Shot 1 — MCU — Sarah stares at the email, hand trembling.</code><br>
+<strong style="color:var(--text)">Freeform:</strong> Any format — AI parses it automatically (requires API key)`}));
+
+  const ta=mk('textarea',{rows:'13',placeholder:`Scene 1, Shot 1\nLocation: INT. APARTMENT - NIGHT, Framing: WS, Angle: Static, Lens: Sigma 16mm f/1.4, Support: Fluid-head tripod, Camera: Sony FX30\nAleo sits alone at a glass desk. The city glitters behind him, indifferent.\n\nScene 1, Shot 2\nLocation: INT. APARTMENT - NIGHT, Framing: MCU, Angle: Eye Level, Lens: Sigma 30mm f/1.4, Camera: Sony FX30\nHe opens a laptop. The screen light cuts across his face.`});
+  wrap.appendChild(ta);
+
+  const counter=mk('div',{style:'font-size:10px;color:var(--muted);text-align:right;margin-top:4px;min-height:14px'});
+  wrap.appendChild(counter);
+  ta.addEventListener('input',()=>{
+    const t=ta.value;
+    const n1=(t.match(/Scene\s+\d+[,\s]+Shot\s+\d+/gi)||[]).length;
+    const n2=(t.match(/^Shot\s+\d+/gim)||[]).length;
+    const n=n1||n2;
+    counter.textContent=n?`${n} shot${n!==1?'s':''} detected`:'';
+  });
+
+  const errBox=mk('div',{cls:'err-box',style:'display:none'});wrap.appendChild(errBox);
+  const btn=mk('button',{cls:'btn-prim',txt:'Parse & Build Shot Cards →',style:'margin-top:12px'});
+  btn.onclick=async()=>{
+    const text=ta.value.trim();
+    if(!text){errBox.textContent='⚠️ Please paste a shot list first.';errBox.style.display='block';return;}
+    btn.disabled=true;btn.textContent='⏳ Parsing…';errBox.style.display='none';
+    try{
+      const shots=await parseShotList(text);
+      if(!shots?.length)throw new Error("Couldn't extract shots. Check your format or try Format A.");
+      S.shots=shots;S.analysis={};S.activeShot=null;S.filterScene='all';S.page='cards';
+      renderShotCardsPage();
+    } catch(e){
+      errBox.textContent='⚠️ '+e.message;errBox.style.display='block';
+      btn.disabled=false;btn.textContent='Parse & Build Shot Cards →';
+    }
+  };
+  wrap.appendChild(btn);page.appendChild(wrap);
+}
+
+// ═══ SHOT CARDS PAGE ═══
+
+function renderShotCardsPage(){showCards();renderLeftPanel();renderEmptyRight();}
+
+function renderLeftPanel(){
+  const panel=$('#left-panel');panel.innerHTML='';
+  const hdr=mk('div',{cls:'p-hdr'});
+  const topRow=mk('div',{style:'display:flex;align-items:center;gap:8px;margin-bottom:8px'});
+  const backBtn=mk('button',{cls:'btn-ghost',txt:'← Back',style:'font-size:11px'});
+  backBtn.onclick=()=>{showPage();S.page='shotlist';renderShotListPage();};
+  topRow.appendChild(backBtn);
+  topRow.appendChild(mk('div',{style:'flex:1',html:`<div style="font-size:12px;font-weight:600;color:var(--text)">${S.project.name}</div><div style="font-size:10px;color:var(--muted)">${S.project.type} · ${S.project.genre}</div>`}));
+  topRow.appendChild(mk('span',{cls:'tag',txt:S.shots.length+' shots'}));
+  hdr.appendChild(topRow);
+  const scenes=[...new Set(S.shots.map(s=>s.scene))].sort((a,b)=>a-b);
+  const tabs=mk('div',{cls:'f-tabs'});
+  const allBtns=[];
+  function makeTab(label,val){
+    const t=mk('button',{cls:'f-tab'+(S.filterScene===val?' active':''),txt:label});
+    t.onclick=()=>{S.filterScene=val;renderShots();allBtns.forEach(x=>x.classList.remove('active'));t.classList.add('active');};
+    allBtns.push(t);return t;
+  }
+  tabs.appendChild(makeTab('All','all'));
+  scenes.forEach(sc=>tabs.appendChild(makeTab('S'+sc,String(sc))));
+  hdr.appendChild(tabs);panel.appendChild(hdr);
+  const cont=mk('div',{id:'shots-cont',style:'padding:10px'});panel.appendChild(cont);
+  renderShots();
+}
+
+function renderShots(){
+  const cont=$('#shots-cont');if(!cont)return;cont.innerHTML='';
+  const scenes=[...new Set(S.shots.map(s=>s.scene))].sort((a,b)=>a-b);
+  scenes.filter(sc=>S.filterScene==='all'||String(sc)===S.filterScene).forEach(sc=>{
+    const sceneShots=S.shots.filter(s=>s.scene===sc);if(!sceneShots.length)return;
+    const grp=mk('div',{cls:'sc-grp'});
+    const sname=sceneShots[0]?.sceneName||`Scene ${sc}`;
+    const analyzed=sceneShots.filter(s=>S.analysis[s.id]).length;
+    const shdr=mk('div',{cls:'sc-hdr'});
+    shdr.innerHTML=`📍 S${sc} <span class="sc-count">${sceneShots.length}</span> <span class="sc-name">— ${sname}</span>`;
+    if(analyzed>0)shdr.innerHTML+=`<span style="margin-left:auto;font-size:9px;color:var(--green)">${analyzed}/${sceneShots.length} done</span>`;
+    grp.appendChild(shdr);
+    sceneShots.forEach(shot=>{
+      const col=SIZE_COLORS[shot.size?.toUpperCase()]||'#6b6055';
+      const isAnalyzed=!!S.analysis[shot.id];
+      const card=mk('div',{cls:'s-card'+(S.activeShot?.id===shot.id?' active':'')});
+      const top=mk('div',{style:'display:flex;align-items:center;gap:6px;margin-bottom:5px'});
+      top.appendChild(mk('span',{cls:'s-badge',txt:shot.id}));
+      if(shot.size)top.appendChild(mk('span',{cls:'sz-badge',txt:shot.size,style:`color:${col};background:${col}15;border:1px solid ${col}25`}));
+      if(isAnalyzed)top.appendChild(mk('span',{cls:'analyzed-dot',title:'Analyzed',style:'margin-left:auto'}));
+      card.appendChild(top);
+      card.appendChild(mk('p',{cls:'s-desc',txt:shot.description}));
+      if(shot.lens)card.appendChild(mk('div',{cls:'s-meta',txt:'🔭 '+shot.lens}));
+      if(shot.angle)card.appendChild(mk('div',{cls:'s-meta',txt:'📐 '+shot.angle}));
+      card.onclick=()=>openShot(shot);
+      grp.appendChild(card);
+    });
+    cont.appendChild(grp);
+  });
+}
+
+function renderEmptyRight(){
+  const panel=$('#right-panel');panel.innerHTML='';
+  panel.appendChild(mk('div',{cls:'empty-state',html:'<div style="font-size:44px;margin-bottom:14px;opacity:.12">🎬</div><div style="font-size:15px;font-weight:300;color:var(--dim);margin-bottom:5px">Select a shot to analyze</div><div style="font-size:11px;max-width:280px;line-height:1.6">Complete 15-section breakdown — lens, lighting, movement, color, film references, anti-patterns, and alternatives</div>'}));
+}
+
+async function openShot(shot){
+  S.activeShot=shot;window._retryShot=shot;renderShots();
+  const panel=$('#right-panel');panel.innerHTML='';panel.scrollTop=0;
+  const hdr=mk('div',{cls:'p-hdr',style:'display:flex;align-items:center;gap:8px;flex-wrap:wrap'});
+  hdr.appendChild(mk('span',{cls:'s-badge',txt:shot.id,style:'font-size:11px;padding:3px 7px'}));
+  const col=SIZE_COLORS[shot.size?.toUpperCase()]||'#6b6055';
+  if(shot.size)hdr.appendChild(mk('span',{txt:shot.size,style:`font-size:11px;color:${col};font-weight:700`}));
+  hdr.appendChild(mk('span',{txt:shot.sceneName,style:'font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0'}));
+  const reBtn=mk('button',{txt:'↩ Re-analyze',style:'background:var(--bd2);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);padding:3px 8px;cursor:pointer;font-family:inherit;font-size:10px;white-space:nowrap'});
+  reBtn.onclick=()=>{delete S.analysis[shot.id];openShot(shot);};
+  const closeBtn=mk('button',{txt:'✕',style:'background:var(--bd2);border:1px solid var(--bd);color:var(--muted);border-radius:var(--radius-sm);padding:3px 7px;cursor:pointer;font-family:inherit;font-size:11px'});
+  closeBtn.onclick=()=>{S.activeShot=null;renderShots();renderEmptyRight();};
+  hdr.appendChild(reBtn);hdr.appendChild(closeBtn);panel.appendChild(hdr);
+
+  const body=mk('div',{style:'padding:14px 18px'});
+  const info=mk('div',{style:'padding:10px 12px;background:rgba(201,169,110,.04);border:1px solid rgba(201,169,110,.09);border-radius:var(--radius);margin-bottom:14px'});
+  let infoHtml=`<div style="font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Shot ${shot.id} — Script Notes</div>`;
+  infoHtml+=`<div style="font-size:12px;color:#c8bfb0;line-height:1.6">${shot.description}</div>`;
+  const metas=[shot.lens&&'🔭 '+shot.lens,shot.angle&&'📐 '+shot.angle,shot.camera&&'📷 '+shot.camera,shot.movement&&'🎥 '+shot.movement].filter(Boolean);
+  if(metas.length)infoHtml+=`<div style="font-size:10px;color:var(--muted);margin-top:5px">${metas.join(' · ')}</div>`;
+  info.innerHTML=infoHtml;body.appendChild(info);
+
+  const aDiv=mk('div');body.appendChild(aDiv);panel.appendChild(body);
+
+  if(S.analysis[shot.id]){formatAnalysis(S.analysis[shot.id],aDiv);return;}
+
+  aDiv.innerHTML=`<div class="a-loading">
+    <div class="spin">🎬</div>
+    <div style="font-size:13px;color:var(--gold);margin:14px 0 6px">Analyzing shot ${shot.id}…</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.6">Applying genre visual contract · Portrait lighting geometry<br>Emotion-to-technique translation · Film references<br>Sony Cinema Line crop math & exposure settings</div>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px;opacity:.7">${S.model}</div>
+  </div>`;
+
+  try{
+    const result=await analyzeShot(shot);
+    S.analysis[shot.id]=result;aDiv.innerHTML='';
+    formatAnalysis(result,aDiv);renderShots();
+  } catch(e){
+    aDiv.innerHTML=`<div class="err-box" style="margin:0">⚠️ ${e.message}<br><br><button onclick="openShot(window._retryShot)" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:inherit;font-size:12px">↩ Retry</button></div>`;
+  }
+}
+
+
+// ═══ EXPORT ═══
+
+function openExport(){
+  if(!S.project){alert('Set up a project first.');return;}
+  renderExportModal();
+  document.getElementById('exp-overlay').style.display='flex';
+}
+function closeExport(){document.getElementById('exp-overlay').style.display='none';}
+
+function renderExportModal(){
+  const c=document.getElementById('exp-content');
+  c.innerHTML='';
+  const analyzedShots=S.shots.filter(s=>S.analysis[s.id]);
+  const total=S.shots.length;
+  const done=analyzedShots.length;
+
+  // Status bar
+  const status=document.createElement('div');
+  status.style.cssText='padding:10px 12px;background:rgba(201,169,110,.04);border:1px solid rgba(201,169,110,.12);border-radius:10px;font-size:12px;color:#a89070;margin-bottom:16px';
+  status.innerHTML=`<strong style="color:var(--gold)">${S.project.name}</strong> &nbsp;·&nbsp; ${S.project.type} &nbsp;·&nbsp; ${S.project.genre}<br><span style="font-size:11px;color:var(--muted)">${done} of ${total} shots analyzed</span>`;
+  c.appendChild(status);
+
+  if(done===0){
+    const warn=document.createElement('div');
+    warn.style.cssText='padding:9px 11px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:6px;color:var(--red);font-size:12px;margin-bottom:14px';
+    warn.textContent='No shots have been analyzed yet. Open shots and analyze them first.';
+    c.appendChild(warn);
+    return;
+  }
+
+  // Options
+  const opts=[
+    {id:'all', icon:'📋', title:'Export All Analyzed Shots', desc:`${done} shot${done!==1?'s':''} — complete analysis for each`, enabled:done>0},
+    {id:'current', icon:'🎬', title:'Export Current Shot', desc: S.activeShot&&S.analysis[S.activeShot?.id] ? `Shot ${S.activeShot.id} — ${S.activeShot.sceneName}` : 'No shot currently open', enabled:!!(S.activeShot&&S.analysis[S.activeShot?.id])},
+    {id:'scene', icon:'📍', title:'Export by Scene', desc:'Choose a scene to export all its analyzed shots', enabled:done>0},
+  ];
+
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.style.cssText=`display:block;width:100%;text-align:left;padding:14px 16px;background:rgba(255,255,255,.025);border:1px solid ${opt.enabled?'rgba(255,255,255,.07)':'rgba(255,255,255,.03)'};border-radius:10px;cursor:${opt.enabled?'pointer':'not-allowed'};font-family:inherit;margin-bottom:8px;transition:all .15s;opacity:${opt.enabled?'1':'.4'}`;
+    btn.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">${opt.icon}</span><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px">${opt.title}</div><div style="font-size:11px;color:var(--muted)">${opt.desc}</div></div></div>`;
+    if(opt.enabled){
+      btn.addEventListener('mouseenter',()=>{btn.style.borderColor='rgba(201,169,110,.28)';btn.style.background='rgba(201,169,110,.06)';});
+      btn.addEventListener('mouseleave',()=>{btn.style.borderColor='rgba(255,255,255,.07)';btn.style.background='rgba(255,255,255,.025)';});
+      btn.onclick=()=>{
+        if(opt.id==='all') exportHTML(S.shots.filter(s=>S.analysis[s.id]),'all-shots');
+        else if(opt.id==='current') exportHTML([S.activeShot],'shot-'+S.activeShot.id);
+        else if(opt.id==='scene') renderScenePicker(c);
+      };
+    }
+    c.appendChild(btn);
+  });
+
+  // Format note
+  const note=document.createElement('div');
+  note.style.cssText='font-size:10px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.5';
+  note.textContent='Exports as a self-contained HTML file — open in any browser, print to PDF, or share directly.';
+  c.appendChild(note);
+}
+
+function renderScenePicker(container){
+  container.innerHTML='';
+  const back=document.createElement('button');
+  back.style.cssText='background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px;font-family:inherit;margin-bottom:12px;padding:0';
+  back.textContent='← Back';
+  back.onclick=renderExportModal;
+  container.appendChild(back);
+
+  const label=document.createElement('div');
+  label.style.cssText='font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px';
+  label.textContent='Choose a Scene';
+  container.appendChild(label);
+
+  const scenes=[...new Set(S.shots.map(s=>s.scene))].sort((a,b)=>a-b);
+  scenes.forEach(sc=>{
+    const scShots=S.shots.filter(s=>s.scene===sc&&S.analysis[s.id]);
+    if(!scShots.length)return;
+    const btn=document.createElement('button');
+    btn.style.cssText='display:block;width:100%;text-align:left;padding:11px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:8px;cursor:pointer;font-family:inherit;margin-bottom:6px;transition:all .15s';
+    btn.innerHTML=`<span style="font-size:12px;font-weight:600;color:var(--text)">Scene ${sc}</span> <span style="font-size:11px;color:var(--muted)">— ${scShots[0].sceneName}</span> <span style="font-size:10px;color:var(--gold);margin-left:6px">${scShots.length} shot${scShots.length!==1?'s':''}</span>`;
+    btn.addEventListener('mouseenter',()=>{btn.style.borderColor='rgba(201,169,110,.28)';btn.style.background='rgba(201,169,110,.06)';});
+    btn.addEventListener('mouseleave',()=>{btn.style.borderColor='rgba(255,255,255,.07)';btn.style.background='rgba(255,255,255,.025)';});
+    btn.onclick=()=>exportHTML(scShots,'scene-'+sc);
+    container.appendChild(btn);
+  });
+}
+
+function exportHTML(shots, filenameBase){
+  const proj=S.project;
+  const date=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+
+  // Build the shot sections HTML
+  const shotSections=shots.map(shot=>{
+    const analysis=S.analysis[shot.id]||'';
+    const sizeColor={EWS:'#4a9eff',WS:'#6eb4ff',MLS:'#9ecfff',MS:'#a89070',MCU:'#c9a96e',CU:'#e8936e',ECU:'#e86e6e',OTS:'#9e7eff',INSERT:'#6effe8',POV:'#ffe86e','TWO-SHOT':'#9effa0',ESTABLISHING:'#4a9eff'}[shot.size?.toUpperCase()]||'#6b6055';
+
+    // Convert the analysis markdown to HTML
+    const analysisHtml=convertAnalysisToHTML(analysis);
+
+    const metaTags=[
+      shot.size&&`<span class="meta-tag size-tag" style="color:${sizeColor};background:${sizeColor}18;border:1px solid ${sizeColor}30">${shot.size}</span>`,
+      shot.lens&&`<span class="meta-tag">🔭 ${shot.lens}</span>`,
+      shot.angle&&`<span class="meta-tag">📐 ${shot.angle}</span>`,
+      shot.camera&&`<span class="meta-tag">📷 ${shot.camera}</span>`,
+      shot.movement&&`<span class="meta-tag">🎥 ${shot.movement}</span>`,
+    ].filter(Boolean).join('');
+
+    return `
+    <div class="shot-section">
+      <div class="shot-header">
+        <div class="shot-id-badge">${shot.id}</div>
+        <div class="shot-info">
+          <div class="shot-scene">${shot.sceneName}</div>
+          <div class="shot-meta-tags">${metaTags}</div>
+        </div>
+      </div>
+      <div class="shot-description">${shot.description}</div>
+      <div class="shot-analysis">${analysisHtml}</div>
+    </div>`;
+  }).join('');
+
+  // Gear summary
+  const gear=S.gear;
+  const gearSummary=[
+    gear.cameras.length?`<strong>Cameras:</strong> ${gear.cameras.map(c=>c.brand+' '+c.model).join(', ')}`:'',
+    gear.lenses.length?`<strong>Lenses:</strong> ${gear.lenses.map(l=>l.brand+' '+l.focal+' '+l.aperture).join(', ')}`:'',
+    gear.lights.length?`<strong>Lights:</strong> ${gear.lights.map(l=>l.brand+' '+l.model+' ×'+l.qty).join(', ')}`:'',
+    gear.modifiers.length?`<strong>Modifiers:</strong> ${gear.modifiers.map(m=>m.type+(m.size?' '+m.size:'')+' ×'+m.qty).join(', ')}`:'',
+    gear.support.length?`<strong>Support:</strong> ${gear.support.map(s=>s.type+' '+s.brand+' '+s.model).join(', ')}`:'',
+  ].filter(Boolean).join('<br>');
+
+  const exportedHTML=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${proj.name} — Shot Analysis</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --gold:#c9a96e;--bg:#0c0b09;--bg2:#161410;--text:#ece4d8;--dim:#8a7f72;--muted:#5c544a;
+    --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.04);--red:#f87171;--green:#4ade80;
+  }
+  @media print{
+    body{background:#fff!important;color:#111!important}
+    .shot-section{page-break-inside:avoid;break-inside:avoid}
+    .shot-header{background:#f5f0e8!important;border-color:#c9a96e!important}
+    .analysis-section h3{background:#f5f0e8!important;border-left-color:#c9a96e!important;color:#7a5c2e!important}
+    .analysis-table th{color:#7a5c2e!important;border-color:#c9a96e!important}
+    .cover{background:#111!important}
+    .cover *{color:#fff!important}
+  }
+  body{background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.6;padding:0}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(201,169,110,.2);border-radius:4px}
+
+  /* Cover */
+  .cover{background:linear-gradient(160deg,#17140f 0%,#0c0b09 60%,#1a1208 100%);padding:60px 48px 48px;border-bottom:1px solid rgba(201,169,110,.2);margin-bottom:0}
+  .cover-eyebrow{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.25em;margin-bottom:12px}
+  .cover-title{font-size:32px;font-weight:300;color:var(--text);margin-bottom:6px;letter-spacing:-.01em}
+  .cover-subtitle{font-size:14px;color:var(--dim);margin-bottom:24px}
+  .cover-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .cover-tag{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;padding:3px 8px}
+  .cover-tag.gold{color:var(--gold);background:rgba(201,169,110,.08);border-color:rgba(201,169,110,.2)}
+  .cover-gear{font-size:11px;color:var(--muted);line-height:1.8;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:8px}
+  .cover-date{font-size:10px;color:var(--muted);margin-top:20px}
+
+  /* Shot sections */
+  .content{padding:0 48px 80px}
+  @media(max-width:700px){.cover{padding:32px 20px 24px}.content{padding:0 16px 60px}}
+  .shot-section{margin:36px 0 0;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden}
+  .shot-header{background:rgba(201,169,110,.04);padding:14px 18px;border-bottom:1px solid rgba(201,169,110,.1);display:flex;align-items:flex-start;gap:12px}
+  .shot-id-badge{font-size:11px;font-weight:700;color:#1a1410;background:var(--gold);border-radius:4px;padding:3px 8px;flex-shrink:0;margin-top:2px}
+  .shot-info{flex:1}
+  .shot-scene{font-size:12px;font-weight:600;color:var(--text);margin-bottom:5px}
+  .shot-meta-tags{display:flex;gap:5px;flex-wrap:wrap}
+  .meta-tag{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:2px 7px}
+  .shot-description{font-size:12px;color:#b8b0a5;line-height:1.7;padding:12px 18px;background:rgba(255,255,255,.015);border-bottom:1px solid rgba(255,255,255,.05)}
+  .shot-analysis{padding:0 18px 16px}
+
+  /* Analysis content */
+  .analysis-section h3{color:var(--gold);font-size:12px;font-weight:700;margin:18px 0 8px;padding:6px 10px;background:rgba(201,169,110,.05);border-left:2px solid var(--gold);border-radius:0 5px 5px 0}
+  .analysis-section h3:first-child{margin-top:14px}
+  .analysis-section p{color:#b8b0a5;font-size:12px;line-height:1.75;margin:3px 0;padding:0 12px}
+  .analysis-section li{color:#b8b0a5;font-size:12px;line-height:1.65;margin-bottom:3px}
+  .analysis-section ul{padding-left:28px;margin:3px 0 6px}
+  .analysis-section hr{border:none;border-top:1px solid rgba(255,255,255,.05);margin:12px 0}
+  .analysis-section strong{color:var(--text)}
+  .analysis-table{width:100%;border-collapse:collapse;font-size:11px;margin:5px 12px 8px;width:calc(100% - 24px)}
+  .analysis-table th{color:var(--gold);text-align:left;padding:4px 8px;border-bottom:1px solid rgba(201,169,110,.25);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10px}
+  .analysis-table td{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.04);color:#b8b0a5;vertical-align:top}
+  .analysis-section code{display:block;font-size:10px;color:#c8bfb0;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);padding:3px 10px;font-family:'Courier New',monospace;margin:2px 0;overflow-x:auto;line-height:1.5}
+
+  /* TOC */
+  .toc{margin:28px 48px 0;padding:16px 18px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:10px}
+  .toc-title{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.15em;margin-bottom:10px}
+  .toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px}
+  .toc-item{font-size:11px;color:var(--dim);padding:2px 0}
+  .toc-item span{color:var(--gold);margin-right:5px;font-size:10px}
+  @media(max-width:700px){.toc{margin:16px 16px 0}}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-eyebrow">Cinematographer AI — Shot Analysis Report</div>
+  <div class="cover-title">${proj.name}</div>
+  <div class="cover-subtitle">${proj.type} &nbsp;·&nbsp; ${proj.genre}</div>
+  <div class="cover-tags">
+    <span class="cover-tag gold">${shots.length} shot${shots.length!==1?'s':''} analyzed</span>
+    <span class="cover-tag">${[...new Set(shots.map(s=>s.scene))].length} scene${[...new Set(shots.map(s=>s.scene))].length!==1?'s':''}</span>
+  </div>
+  <div class="cover-gear">${gearSummary}</div>
+  <div class="cover-date">Generated ${date} · Cinematographer AI</div>
+</div>
+
+<div class="toc">
+  <div class="toc-title">Contents</div>
+  <div class="toc-grid">
+    ${shots.map(s=>`<div class="toc-item"><span>${s.id}</span>${s.sceneName.slice(0,30)}${s.sceneName.length>30?'…':''}</div>`).join('')}
+  </div>
+</div>
+
+<div class="content">
+  ${shotSections}
+</div>
+
+</body>
+</html>`;
+
+  // Download
+  const fname=`${proj.name.replace(/[^a-z0-9]/gi,'-').toLowerCase()}-${filenameBase}.html`;
+  const blob=new Blob([exportedHTML],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=fname;a.click();
+  URL.revokeObjectURL(url);
+  closeExport();
+}
+
+function convertAnalysisToHTML(text){
+  if(!text)return'';
+  let html='<div class="analysis-section">';
+  let inTable=false,tableLines=[],ul=null,lines=text.split('\n');
+
+  function flushTable(){
+    if(!tableLines.length)return;
+    html+='<table class="analysis-table">';
+    tableLines.forEach((line,i)=>{
+      if(/^\|[-\s|]+\|$/.test(line))return;
+      const cells=line.split('|').filter((_,j,a)=>j>0&&j<a.length-1);
+      html+='<tr>';
+      cells.forEach(cell=>{
+        const tag=i===0?'th':'td';
+        html+=`<${tag}>${cell.trim().replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}</${tag}>`;
+      });
+      html+='</tr>';
+    });
+    html+='</table>';
+    tableLines=[];inTable=false;
+  }
+
+  lines.forEach(line=>{
+    if(line.startsWith('|')){ul=null;inTable=true;tableLines.push(line);return;}
+    if(inTable)flushTable();
+    if(line.startsWith('---')){ul=null;html+='<hr>';return;}
+    if(/^[🎬📖🖼️📐🔭📷🎥💡🎨✨🎞️⚠️🏆🔄]/.test(line)){ul=null;html+=`<h3>${line}</h3>`;return;}
+    if(line.startsWith('- ')||line.startsWith('* ')){
+      if(!ul){html+='<ul>';ul=true;}
+      html+=`<li>${line.slice(2).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}</li>`;return;
+    }
+    if(!line.trim()){if(ul){html+='</ul>';ul=null;}return;}
+    if(ul){html+='</ul>';ul=null;}
+    html+=`<p>${line.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}</p>`;
+  });
+  if(inTable)flushTable();
+  if(ul)html+='</ul>';
+  html+='</div>';
+  return html;
+}
+
+
+// ═══ INIT ═══
+
+window.openShot=openShot;
+window.openExport=openExport;
+document.getElementById('s-overlay').addEventListener('click',function(e){if(e.target===this)closeSettings();});
+renderTopBar();
+if(!getActiveKey())setTimeout(openSettings,400);
+renderProjectPage();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+</script>
+
+<div id="exp-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px;backdrop-filter:blur(4px)">
+  <div id="exp-modal" style="background:#17140f;border:1px solid rgba(201,169,110,.25);border-radius:14px;width:min(560px,100%);padding:24px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div>
+        <div style="font-size:10px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:3px">Export</div>
+        <h2 style="font-size:18px;font-weight:300;color:var(--text);margin:0">Download Shot Analysis</h2>
+      </div>
+      <button onclick="closeExport()" style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px;padding:4px;font-family:inherit">✕</button>
+    </div>
+    <div id="exp-content"></div>
+  </div>
+</div>
+</body>
+</html>
